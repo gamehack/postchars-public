@@ -244,3 +244,23 @@ if (!readability.toLowerCase().includes('flesch-kincaid grade level') || !readab
   throw new Error('Readability search-intent explanations missing');
 }
 console.log('SEO intent audit passed: 9 priority pages, contextual clusters and SERP preview controls');
+
+const coreSchema = [
+  ['index.html', ['WebSite', 'FAQPage']],
+  ['character-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['word-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['twitter-character-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['google-ads-character-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['instagram-caption-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['linkedin-character-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['text-case-converter/index.html', ['WebApplication', 'FAQPage']],
+  ['remove-line-breaks/index.html', ['WebApplication', 'FAQPage']],
+  ['cross-platform-post-checker/index.html', ['WebApplication', 'FAQPage']]
+];
+for (const [file, requiredTypes] of coreSchema) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  for (const type of requiredTypes) {
+    if (!html.includes('"@type":"' + type + '"')) throw new Error('Missing ' + type + ' JSON-LD on ' + file);
+  }
+}
+console.log('Core structured data verified: WebSite on the homepage, WebApplication and FAQPage on 9 tool pages');
