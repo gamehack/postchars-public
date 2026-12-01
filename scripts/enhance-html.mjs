@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ensureStructuredData } from './jsonld-coverage.mjs';
 
 // Public source builds are independent of the original operator's analytics,
 // advertising accounts and domain verification. This script only enhances
@@ -47,6 +48,10 @@ for (const url of urls) {
   } else {
     html = html.replace(/<\/head>/i, '<meta name="twitter:card" content="summary_large_image"></head>');
   }
+
+  // Add WebSite, WebApplication and FAQPage blocks from the page's own copy
+  // when those types are missing. No analytics or advertising identifiers.
+  html = ensureStructuredData(html, url);
   await writeFile(file, html);
 }
 

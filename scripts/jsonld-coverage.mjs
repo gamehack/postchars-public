@@ -1,0 +1,159 @@
+/**
+ * Build-time structured data for pages that ship visible content without
+ * JSON-LD. This module only copies the page's own title, description and FAQ
+ * text. It never reads operator environment variables or account identifiers.
+ */
+
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 160;
+
+export function decodeText(value) {
+  return String(value)
+    .replace(/<span\b[^>]*class=["'][^"']*\bfaq-plus\b[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function readMetaDescription(html) {
+  const tag = html.match(/<meta\b[^>]*\bname=["']description["'][^>]*>/i);
+  if (!tag) return '';
+  const content = tag[0].match(/\bcontent=["']([\s\S]*?)["']/i);
+  return content ? decodeText(content[1]) : '';
+}
+
+export function readTitle(html) {
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i);
+  return title ? decodeText(title[1]) : '';
+}
+
+export function isToolPage(html, pathname) {
+  if (pathname === '/') return false;
+  if (/<body\b[^>]*\bdata-page=["'](?!home["'])[^"']+["']/i.test(html)) return true;
+  return /\bdata-(?:special|completion|editor|growth)-tool=/.test(html);
+}
+
+function collectTypes(value, out) {
+  if (!value || typeof value !== 'object') return out;
+  if (Array.isArray(value)) {
+    for (const item of value) collectTypes(item, out);
+    return out;
+  }
+  const type = value['@type'];
+  if (typeof type === 'string') out.add(type);
+  else if (Array.isArray(type)) {
+    for (const item of type) if (typeof item === 'string') out.add(item);
+  }
+  for (const nested of Object.values(value)) collectTypes(nested, out);
+  return out;
+}
+
+export function collectSchemaTypes(html) {
+  const types = new Set();
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { collectTypes(JSON.parse(match[1]), types); } catch { /* invalid JSON is reported by the site audit */ }
+  }
+  return types;
+}
+
+export function extractFaqs(html) {
+  const faqs = [];
+  const seen = new Set();
+  const add = (question, answer) => {
+    const name = decodeText(question);
+    const text = decodeText(answer);
+    const key = name.toLowerCase();
+    if (!name || !text || seen.has(key)) return;
+    seen.add(key);
+    faqs.push({ question: name, answer: text });
+  };
+
+  for (const match of html.matchAll(/<details\b[^>]*\bclass=["'][^"']*\bfaq-item\b[^"']*["'][^>]*>([\s\S]*?)<\/details>/gi)) {
+    const summary = match[1].match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
+    const answer = match[1].match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+    if (summary && answer) add(summary[1], answer[1]);
+  }
+
+  for (const heading of html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)) {
+    if (!/\bfaq\b|frequently asked/i.test(decodeText(heading[1]))) continue;
+    const start = heading.index + heading[0].length;
+    const rest = html.slice(start);
+    const next = rest.search(/<h2\b/i);
+    const region = next < 0 ? rest : rest.slice(0, next);
+    for (const part of region.split(/<h3\b[^>]*>/i).slice(1)) {
+      const end = part.search(/<\/h3>/i);
+      if (end < 0) continue;
+      const answer = part.slice(end).match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+      if (answer) add(part.slice(0, end), answer[1]);
+    }
+  }
+  return faqs;
+}
+
+function jsonLdScript(data) {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return '<script type="application/ld+json">' + json + '</script>';
+}
+
+function applicationName(title) {
+  return title.replace(/\s+\|\s+PostChars\s*$/u, '').trim();
+}
+
+export function ensureStructuredData(html, canonicalUrl) {
+  const pathname = new URL(canonicalUrl).pathname;
+  const types = collectSchemaTypes(html);
+  const title = readTitle(html);
+  const description = readMetaDescription(html);
+  const blocks = [];
+
+  if (pathname === '/' && !types.has('WebSite')) {
+    blocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'PostChars',
+      url: 'https://postchars.com/',
+      description,
+      inLanguage: 'en',
+      publisher: { '@type': 'Organization', name: 'PostChars', url: 'https://postchars.com/' }
+    });
+  }
+
+  if (isToolPage(html, pathname) && !types.has('WebApplication')) {
+    blocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: applicationName(title) || 'PostChars tool',
+      url: canonicalUrl,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      description,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      provider: { '@type': 'Organization', name: 'PostChars', url: 'https://postchars.com/' }
+    });
+  }
+
+  const faqs = extractFaqs(html);
+  if (faqs.length && !types.has('FAQPage')) {
+    blocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer }
+      }))
+    });
+  }
+
+  if (!blocks.length) return html;
+  return html.replace(/<\/head>/i, blocks.map(jsonLdScript).join('') + '</head>');
+}
