@@ -15,6 +15,8 @@ export default defineConfig({
         characterCounter: resolve(root, 'character-counter/index.html'),
         wordCounter: resolve(root, 'word-counter/index.html'),
         twitterCharacterCounter: resolve(root, 'twitter-character-counter/index.html'),
+        threadsCharacterCounter: resolve(root, 'threads-character-counter/index.html'),
+        youtubeTitleCounter: resolve(root, 'youtube-title-counter/index.html'),
         googleAdsCounter: resolve(root, 'google-ads-character-counter/index.html'),
         guideGoogleAds: resolve(root, 'guides/google-ads-character-limits/index.html'),
         guideXCounting: resolve(root, 'guides/twitter-urls-emoji-counting/index.html'),

@@ -17,7 +17,7 @@ export const pageData: Record<string, PageConfig> = {
   home: {
     eyebrow: 'FREE ONLINE TEXT TOOLS',
     heading: 'Free Character Counter & Text Tools',
-    intro: '33 free text tools for counting, editing and publishing. Check one draft against 12 social and messaging platforms, or count and format text privately in your browser.',
+    intro: '35 free text tools for counting, editing and publishing. Check one draft against 12 social and messaging platforms, or count and format text privately in your browser.',
     sectionTitle: 'A smarter way to work with text',
     sectionBody: 'PostChars brings the everyday text tools creators need into one clean workspace. Count characters and words, check post lengths, and format text in seconds — without creating an account.',
     faqs: [
@@ -64,6 +64,34 @@ export const pageData: Record<string, PageConfig> = {
       { question: 'Do Chinese characters count as two?', answer: 'Under the twitter-text v3 rules, many Chinese, Japanese and Korean characters are assigned a weight of two, so their weighted count can exceed the visible-character count.' },
       { question: 'How are emoji counted?', answer: 'Many emoji count as two weighted characters, even when they appear as a single visible symbol. Complex emoji behavior depends on the parser rules.' },
       { question: 'Is this an official X tool?', answer: 'No. PostChars is an independent text utility and is not affiliated with X or Twitter.' }
+    ]
+  },
+  threadsCharacterCounter: {
+    eyebrow: 'THREADS CHARACTER COUNTER',
+    heading: 'Threads Character Counter',
+    intro: 'Draft a standard Threads post and compare it with the 500-character reference. The count uses visible characters, and the Threads composer remains the final check.',
+    sectionTitle: 'A reference for standard Threads posts',
+    sectionBody: 'This page checks a standard Threads post against the same 500-character reference used in the cross-platform checker. It counts visible graphemes. Extended text attachments are a different format, and the Threads app is the final validator.',
+    defaultPlatform: 'threads',
+    faqs: [
+      { question: 'What is the Threads character limit?', answer: 'PostChars uses a 500-character reference for a standard Threads post, counted as visible graphemes. Extended text attachments are a different format. The Threads composer is the final validator, and the figure is a planning reference rather than a live reading of the app.' },
+      { question: 'How are Threads characters counted here?', answer: 'The counter uses visible grapheme clusters, the same unit as the Threads field in the cross-platform checker. A visible emoji generally counts as one. The platform panel also shows Unicode code points and UTF-16 units so you can see where those measures differ.' },
+      { question: 'Do links use the X 23-character weight?', answer: 'No. This counter counts the visible characters in the text you paste, including a URL. It does not apply the twitter-text fixed link weight used on the X counter.' },
+      { question: 'Is this an official Threads or Meta tool?', answer: 'No. PostChars is independent and is not affiliated with Threads, Instagram or Meta.' }
+    ]
+  },
+  youtubeTitleCounter: {
+    eyebrow: 'YOUTUBE TITLE CHARACTER COUNTER',
+    heading: 'YouTube Title Character Counter',
+    intro: 'Check a YouTube video title against the documented 100-character limit. Visible characters update as you type, before you paste the title into YouTube Studio.',
+    sectionTitle: 'Titles and descriptions are different fields',
+    sectionBody: 'YouTube documents a 100-character video title. This counter estimates that limit with visible graphemes. Descriptions use a separate 5,000-character reference, and YouTube Studio is the final authority for both fields.',
+    defaultPlatform: 'youtube',
+    faqs: [
+      { question: 'What is the YouTube title character limit?', answer: 'The YouTube Data API documents a 100-character limit for a video title, and titles cannot contain < or >. This page counts visible characters against that 100-character reference. YouTube Studio is the final authority.' },
+      { question: 'How many title characters show on mobile?', answer: 'YouTube does not publish one cutoff. Titles are truncated in search, recommendations and on phones before 100 characters, and the cutoff depends on the surface and the screen. A practical check is to read the first 40 to 50 characters on their own. Many effective titles fall well under 70 characters, but that is not an official ideal length.' },
+      { question: 'Is 100 characters the YouTube description limit?', answer: 'No. The description is a separate field. YouTube Help documents a 5,000-character description limit, and the Data API describes that description limit in bytes. Use the YouTube description counter for that field.' },
+      { question: 'Does PostChars upload the title to YouTube?', answer: 'No. The count runs in your browser. Copy the finished title into YouTube Studio to publish it.' }
     ]
   },
   instagramCaptionCounter: {
@@ -141,6 +169,7 @@ export const toolCards = [
   { title: 'X Post Counter', description: 'Check a draft against the standard X post limit.', href: '/twitter-character-counter/', tag: 'SOCIAL' },
   { title: 'Instagram Caption Counter', description: 'Keep captions within a commonly used character limit.', href: '/instagram-caption-counter/', tag: 'SOCIAL' },
   { title: 'LinkedIn Post Counter', description: 'Check the length of a professional update.', href: '/linkedin-character-counter/', tag: 'SOCIAL' },
+  { title: 'Threads Post Counter', description: 'Check a standard Threads post against the 500-character reference.', href: '/threads-character-counter/', tag: 'SOCIAL' },
   { title: 'Text Case Converter', description: 'Switch between uppercase, lowercase and title case.', href: '/text-case-converter/', tag: 'FORMAT' },
   { title: 'Google Ads Counter', description: 'Validate 30-character headlines, 90-character descriptions and display paths.', href: '/google-ads-character-counter/', tag: 'ADS' },
   { title: 'Remove Line Breaks', description: 'Turn broken copied text into clean, readable lines.', href: '/remove-line-breaks/', tag: 'CLEAN' },
@@ -155,6 +184,7 @@ export const toolCards = [
   { title: 'Text Cleaner', description: 'Remove blank lines, extra spaces, tabs and simple HTML.', href: '/text-cleaner-online/', tag: 'CLEAN' },
   { title: 'Unicode Inspector', description: 'Count UTF-8 bytes, code points and invisible characters.', href: '/unicode-character-inspector/', tag: 'COUNT' },
   { title: 'Instagram Bio Counter', description: 'Write a profile bio against the 150-character reference.', href: '/instagram-bio-character-counter/', tag: 'SOCIAL' },
+  { title: 'YouTube Title Counter', description: 'Check a YouTube video title against the 100-character limit.', href: '/youtube-title-counter/', tag: 'SOCIAL' },
   { title: 'YouTube Description Counter', description: 'Check YouTube video descriptions against the 5,000-character limit.', href: '/youtube-description-counter/', tag: 'SOCIAL' },
   { title: 'LinkedIn Headline Counter', description: 'Draft a profile headline with a clearly labelled length reference.', href: '/linkedin-headline-counter/', tag: 'SOCIAL' },
   { title: 'TikTok Caption Counter', description: 'Direct Post UTF-16 caption reference', href: '/tiktok-caption-counter/', tag: 'SOCIAL' },

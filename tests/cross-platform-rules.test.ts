@@ -43,6 +43,22 @@ describe('cross-platform shared rules', () => {
     expect(joined.overLimit).toBe(true);
   });
 
+  it('keeps Threads and YouTube title counts on the existing reference rules', () => {
+    expect(CROSS_PLATFORM_RULES.threads).toMatchObject({
+      field: 'Standard post', limit: 500, unit: 'graphemes', confidence: 'reference'
+    });
+    expect(CROSS_PLATFORM_RULES.youtube).toMatchObject({
+      field: 'Video title', limit: 100, unit: 'graphemes'
+    });
+    expect(checkPostText('a'.repeat(500), 'threads')).toMatchObject({ count: 500, remaining: 0, overLimit: false });
+    expect(checkPostText('a'.repeat(501), 'threads').overLimit).toBe(true);
+    expect(checkPostText('a'.repeat(100), 'youtube')).toMatchObject({ count: 100, remaining: 0, overLimit: false });
+    expect(checkPostText('a'.repeat(101), 'youtube').overLimit).toBe(true);
+    expect(checkPostText('😀', 'threads').count).toBe(1);
+    expect(checkPostText('😀', 'youtube').count).toBe(1);
+    expect(CROSS_PLATFORM_IDS).toHaveLength(12);
+  });
+
   it('does not fabricate a universal Facebook limit', () => {
     const facebook = checkPostText('A post', 'facebook');
     expect(facebook.rule.limit).toBeNull();

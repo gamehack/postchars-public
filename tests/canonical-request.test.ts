@@ -8,6 +8,7 @@ import {
   ensureSecurityHeaders,
   isTrackingParam
 } from '../functions/canonical-request.js';
+import { pageData, toolCards } from '../src/catalog';
 
 function headers(values: Record<string, string>) {
   return new Headers(values);
@@ -84,6 +85,40 @@ describe('canonical request redirects', () => {
     expect(again).toBe(secured);
   });
 
+  it('redirects /x-character-counter with and without a trailing slash', () => {
+    expect(canonicalRedirectTarget('https://postchars.com/x-character-counter', headers({ host: 'postchars.com' })))
+      .toBe('https://postchars.com/twitter-character-counter/');
+    expect(canonicalRedirectTarget('https://postchars.com/x-character-counter/', headers({ host: 'postchars.com' })))
+      .toBe('https://postchars.com/twitter-character-counter/');
+  });
+
+  it('folds canonical host, HTTPS and query stripping into the legacy X redirect', () => {
+    expect(canonicalRedirectTarget(
+      'http://www.postchars.com/x-character-counter/?utm_source=google&privacy=1&gclid=abc',
+      headers({ host: 'www.postchars.com', 'cf-visitor': '{"scheme":"http"}' })
+    )).toBe('https://postchars.com/twitter-character-counter/?privacy=1');
+
+    const response = canonicalRedirectResponse(
+      'https://postchars.com/x-character-counter/?fbclid=z&ad_debug=1',
+      headers({ host: 'postchars.com' })
+    );
+    expect(response?.status).toBe(301);
+    expect(response?.headers.get('location')).toBe('https://postchars.com/twitter-character-counter/?ad_debug=1');
+    expect(response?.headers.get('strict-transport-security')).toBe(HSTS_VALUE);
+  });
+
+  it('rewrites the legacy X path on preview hosts without sending them to the apex', () => {
+    expect(canonicalRedirectTarget(
+      'https://preview-fixture.pages.dev/x-character-counter/?utm_source=x',
+      headers({ host: 'preview-fixture.pages.dev' })
+    )).toBe('https://preview-fixture.pages.dev/twitter-character-counter/');
+  });
+
+  it('does not redirect the canonical X counter or a longer legacy path', () => {
+    expect(canonicalRedirectTarget('https://postchars.com/twitter-character-counter/', headers({ host: 'postchars.com' }))).toBeNull();
+    expect(canonicalRedirectTarget('https://postchars.com/x-character-counter/extra', headers({ host: 'postchars.com' }))).toBeNull();
+  });
+
   it('does not attach HSTS to an HTTP pass-through', () => {
     const secured = ensureSecurityHeaders(new Response('ok'), false);
     expect(secured.headers.get('strict-transport-security')).toBeNull();
@@ -106,6 +141,47 @@ describe('static SEO configuration', () => {
       '/guide-ad-frame.html',
       '/assets/*'
     ]));
+  });
+
+  it('publishes Threads and YouTube title counters without a second X page', () => {
+    expect(toolCards).toHaveLength(35);
+    const hrefs = toolCards.map((tool) => tool.href);
+    expect(hrefs).toEqual(expect.arrayContaining([
+      '/threads-character-counter/',
+      '/youtube-title-counter/',
+      '/twitter-character-counter/'
+    ]));
+    expect(hrefs).not.toContain('/x-character-counter/');
+    expect(pageData.threadsCharacterCounter).toMatchObject({
+      heading: 'Threads Character Counter',
+      defaultPlatform: 'threads'
+    });
+    expect(pageData.youtubeTitleCounter).toMatchObject({
+      heading: 'YouTube Title Character Counter',
+      defaultPlatform: 'youtube'
+    });
+
+    const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+    expect(sitemap).not.toContain('/x-character-counter');
+    expect(sitemap).toContain('<loc>https://postchars.com/threads-character-counter/</loc><lastmod>2026-12-02</lastmod>');
+    expect(sitemap).toContain('<loc>https://postchars.com/youtube-title-counter/</loc><lastmod>2026-12-02</lastmod>');
+
+    for (const [file, h1] of [
+      ['threads-character-counter/index.html', 'Threads Character Counter'],
+      ['youtube-title-counter/index.html', 'YouTube Title Character Counter']
+    ] as const) {
+      const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+      const title = decodeText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '');
+      const description = readMetaDescription(html);
+      const og = decodeText(html.match(/property="og:description" content="([\s\S]*?)"/i)?.[1] || '');
+      expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
+      expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      expect(og).toBe(description);
+      expect(html).toContain('<h1>' + h1 + '</h1>');
+      expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
+      expect(html).toContain('"@type":"WebApplication"');
+      expect(html).not.toContain('utm_');
+    }
   });
 
   it('keeps impression-page titles and descriptions within the audit limits', () => {

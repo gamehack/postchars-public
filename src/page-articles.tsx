@@ -221,7 +221,7 @@ const instagramCaptionCounter = (
     <p>Instagram's guidance on hashtag numbers has changed over time, and its API documentation and in-app guidance have not always matched. Rather than chasing a number, choose a few specific tags that describe the post accurately. Our <a href="/guides/instagram-caption-character-limit/">Instagram caption guide</a> explains the documented limits in detail.</p>
     <h3>Line breaks and formatting</h3>
     <p>Instagram removes some formatting when you paste, and blank lines can behave differently between app versions. Write paragraphs in a plain-text editor such as this one, paste once, and check the preview. Avoid relying on special Unicode “bold” or “italic” letters: screen readers often read them out letter by letter, and they count as separate characters.</p>
-    <p>Posting the same caption to TikTok, Threads or Facebook? The <a href="/cross-platform-post-checker/">cross-platform checker</a> shows how it measures on each. For your profile text, use the <a href="/instagram-bio-character-counter/">Instagram bio counter</a> instead, which checks the much shorter 150-character bio field.</p>
+    <p>Posting the same caption to TikTok, <a href="/threads-character-counter/">Threads</a> or Facebook? The <a href="/cross-platform-post-checker/">cross-platform checker</a> shows how it measures on each. For your profile text, use the <a href="/instagram-bio-character-counter/">Instagram bio counter</a> instead, which checks the much shorter 150-character bio field.</p>
     <GuideLinks links={[
       ['/guides/instagram-caption-character-limit/', 'Instagram caption character limit: what counts toward 2,200?'],
       ['/guides/social-media-character-limits/', 'Social media character limits: 12 platforms compared']
@@ -258,6 +258,70 @@ const linkedinCharacterCounter = (
     <GuideLinks links={[
       ['/guides/linkedin-hook-see-more/', 'How to write a LinkedIn hook before “see more”'],
       ['/guides/linkedin-post-character-limit/', 'LinkedIn post character limit: 3,000 characters explained']
+    ]} />
+  </Article>
+);
+
+const threadsCharacterCounter = (
+  <Article id="threads-article-heading" kicker="IN-DEPTH GUIDE" title="How to check a standard Threads post">
+    <p>Threads is already one of the 12 fields in the cross-platform checker. This page is the focused workspace for that one field: a standard post, compared with the 500-character reference used everywhere else on PostChars. The <a href="/guides/social-media-character-limits/">12-platform comparison</a> labels it as a common standard-post reference. Extended text attachments are a different format, and this counter does not claim to validate them. The Threads composer is the final check.</p>
+    <h3>Using the Threads counter</h3>
+    <ol>
+      <li>Paste the post exactly as you plan to publish it, including mentions, hashtags, line breaks and any link text.</li>
+      <li>Leave Threads selected. The limit panel compares visible graphemes with the 500-character reference and shows how many remain.</li>
+      <li>Read the opening on its own. A longer allowance does not mean the first line can be vague; feeds still show the beginning first.</li>
+      <li>Copy the draft into Threads and confirm it there before you post.</li>
+    </ol>
+    <h3>What this reference counts</h3>
+    <p>The count is visible grapheme clusters, the same unit the cross-platform checker uses for Threads. Letters, spaces, punctuation, line breaks, hashtags and the characters of a pasted URL all count. A visible emoji generally counts as one grapheme here, even when it is stored as several Unicode code points. The panel under the editor also shows code points and UTF-16 units, which is useful when a number looks higher in another tool.</p>
+    <div className="x-guide-table-wrap"><table className="x-guide-table">
+      <thead><tr><th scope="col">Field</th><th scope="col">Reference used here</th><th scope="col">What it is not</th></tr></thead>
+      <tbody>
+        <tr><td>Standard post</td><td>500 visible graphemes</td><td>A live reading of the Threads composer</td></tr>
+        <tr><td>Extended text attachment</td><td>Not checked</td><td>A different format from the standard post</td></tr>
+        <tr><td>A URL in the text</td><td>Every visible character</td><td>The fixed 23-character link weight used on X</td></tr>
+      </tbody>
+    </table></div>
+    <p>The source cited for Threads product guidance on this site is the <a href="https://help.instagram.com/" target="_blank" rel="noopener noreferrer">Meta Help Center</a>. PostChars does not treat that help center as a character-by-character validator, so the 500 figure stays labelled as a reference. If Threads changes the composer, trust the app over this page.</p>
+    <h3>How 500 compares with nearby networks</h3>
+    <p>Five hundred visible characters is longer than a standard X post (280 weighted characters) and much shorter than an Instagram caption (2,200) or a LinkedIn post (3,000). A draft that fits Threads can still fail on X, because X weights many emoji and recognized URLs differently. Paste the same text into the <a href="/cross-platform-post-checker/">cross-platform checker</a> when it will also go to X, Instagram, LinkedIn or Bluesky. For the Instagram caption itself, use the <a href="/instagram-caption-counter/">Instagram caption counter</a>.</p>
+    <p>PostChars is not affiliated with Threads, Instagram or Meta, and this page does not publish the text for you.</p>
+    <GuideLinks links={[
+      ['/guides/social-media-character-limits/', 'Social media character limits: 12 platforms compared'],
+      ['/cross-platform-post-checker/', 'Cross-platform post checker'],
+      ['/instagram-caption-counter/', 'Instagram caption character counter']
+    ]} />
+  </Article>
+);
+
+const youtubeTitleCounter = (
+  <Article id="youtube-title-article-heading" kicker="IN-DEPTH GUIDE" title="How to check a YouTube title before Studio truncates it">
+    <p>A YouTube video title and a YouTube description are different fields. The <a href="https://developers.google.com/youtube/v3/docs/videos" target="_blank" rel="noopener noreferrer">YouTube Data API reference for videos</a>, which our <a href="/guides/youtube-title-description-best-practices/">title and description guide</a> cites, documents a 100-character title. Titles cannot contain <code>&lt;</code> or <code>&gt;</code>. This counter estimates that title limit with visible graphemes, the same planning unit the cross-platform checker uses for the YouTube title field. YouTube Studio’s own counter is the final authority.</p>
+    <h3>Using the title counter</h3>
+    <ol>
+      <li>Paste the title only. Leave the description, tags and chapters for their own fields.</li>
+      <li>Keep YouTube selected and watch the remaining count against 100 visible characters.</li>
+      <li>Read the first 40 to 50 characters alone. If that fragment does not say what the video is, move those words forward.</li>
+      <li>Copy the title into YouTube Studio, and use the <a href="/youtube-description-counter/">YouTube description counter</a> for the description.</li>
+    </ol>
+    <h3>The documented title rules, and what is only guidance</h3>
+    <div className="x-guide-table-wrap"><table className="x-guide-table">
+      <thead><tr><th scope="col">Rule</th><th scope="col">Status on this page</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td>100-character title limit</td><td>The reference this counter checks</td><td>YouTube Data API, as cited in the PostChars YouTube guide</td></tr>
+        <tr><td><code>&lt;</code> and <code>&gt;</code> are not allowed</td><td>Called out here; the counter does not strip them for you</td><td>Same API reference</td></tr>
+        <tr><td>Search, recommendations and phones cut titles off before 100</td><td>Practical guidance, not a second official limit</td><td>PostChars YouTube guide</td></tr>
+        <tr><td>Many effective titles fall well under 70 characters</td><td>Editorial observation, not an official ideal length</td><td>PostChars YouTube guide</td></tr>
+      </tbody>
+    </table></div>
+    <p>YouTube does not publish one truncation point. The cutoff depends on the surface and the screen, which is why the guide says to check the opening on a phone and to put the searchable words first. “How to Replace a Bike Chain in 10 Minutes” says what the viewer gets. A title that hides the topic after a long lead-in will lose those words where the title is cut off. The hard ceiling remains 100 characters.</p>
+    <h3>Do not mix the title up with the description</h3>
+    <p><a href="https://support.google.com/youtube/answer/57407" target="_blank" rel="noopener noreferrer">YouTube Help on upload details</a> is the help-center source this site cites for video text fields. Descriptions are much longer: YouTube Help documents 5,000 characters, while the Data API states the description limit as 5,000 bytes and also disallows angle brackets. For English text, bytes and characters match; for emoji or non-Latin text, the byte count is higher. Check that field in the <a href="/youtube-description-counter/">description counter</a>, not here. Hashtags, chapters and tags have their own rules in the guide, and they are not part of this 100-character title check.</p>
+    <p>If the same sentence will also be an X post, a Threads post or a LinkedIn update, compare it in the <a href="/cross-platform-post-checker/">cross-platform checker</a>, which includes the YouTube title among its 12 social and messaging fields. For capitalization, the <a href="/text-case-converter/">text case converter</a> can produce sentence case or title case; restore brand names by hand afterwards. PostChars does not upload anything to YouTube.</p>
+    <GuideLinks links={[
+      ['/guides/youtube-title-description-best-practices/', 'YouTube titles and descriptions: limits and best practices'],
+      ['/youtube-description-counter/', 'YouTube description character counter'],
+      ['/cross-platform-post-checker/', 'Cross-platform post checker']
     ]} />
   </Article>
 );
@@ -344,6 +408,8 @@ export const pageArticles: Record<string, ReactNode> = {
   characterCounter,
   wordCounter,
   twitterCharacterCounter,
+  threadsCharacterCounter,
+  youtubeTitleCounter,
   googleAdsCounter,
   instagramCaptionCounter,
   linkedinCharacterCounter,
