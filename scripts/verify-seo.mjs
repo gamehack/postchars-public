@@ -43,6 +43,15 @@ const privacyPolicy = await readFile(join(process.cwd(), 'dist', 'privacy/index.
 if (!privacyPolicy.includes('Advertising integrations, publisher identifiers, ad-network scripts and ad frames are not included')) {
   throw new Error('Privacy policy must disclose that advertising is disabled in the default public release');
 }
+if (!privacyPolicy.includes('Google AdSense') || !privacyPolicy.includes('Adsterra')) {
+  throw new Error('Privacy policy must name the AdSense and Adsterra placements implemented in this repository');
+}
+if (!privacyPolicy.includes('does not grant Google ad storage')) {
+  throw new Error('Privacy policy must state that the on-site advertising choice does not grant Google ad storage');
+}
+if (/ca-pub-\d|profitableratecpmnetwork|highrevenueformat|postchars\.pages\.dev/i.test(privacyPolicy)) {
+  throw new Error('Privacy policy must describe advertising without embedding production publisher identifiers');
+}
 console.log('Public deployment configuration verified: no preconfigured analytics IDs or advertising publisher integrations');
 
 const multi = await readFile(join(process.cwd(), 'dist', 'cross-platform-post-checker/index.html'), 'utf8');
