@@ -13,6 +13,9 @@
     "/*.ico",
     "/*.xml",
     "/*.txt",
-    "/*.woff2"
+    "/*.woff2",
+    "/favicon.ico",
+    "/apple-touch-icon.png",
+    "/llms.txt"
   ]
 }

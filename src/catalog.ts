@@ -17,7 +17,7 @@ export const pageData: Record<string, PageConfig> = {
   home: {
     eyebrow: 'FREE ONLINE TEXT TOOLS',
     heading: 'Free Character Counter & Text Tools',
-    intro: 'Make every character count. Check one draft against 12 social and messaging platform rules, count words and characters, and format text privately in your browser.',
+    intro: '33 free text tools for counting, editing and publishing. Check one draft against 12 social and messaging platforms, or count and format text privately in your browser.',
     sectionTitle: 'A smarter way to work with text',
     sectionBody: 'PostChars brings the everyday text tools creators need into one clean workspace. Count characters and words, check post lengths, and format text in seconds — without creating an account.',
     faqs: [
@@ -108,7 +108,7 @@ export const pageData: Record<string, PageConfig> = {
   },
   textCaseConverter: {
     eyebrow: 'TEXT CASE CONVERTER',
-    heading: 'Change text case in one click.',
+    heading: 'Text Case Converter',
     intro: 'Convert text to uppercase, lowercase, title case or sentence case. Keep your wording and change only the presentation.',
     sectionTitle: 'Format text without retyping',
     sectionBody: 'A text case converter is useful when copied text arrives in the wrong format or a heading needs consistent capitalization. Paste your text once, choose a case style, and copy the result. All transformations run locally in your browser.',
@@ -120,7 +120,7 @@ export const pageData: Record<string, PageConfig> = {
   },
   removeLineBreaks: {
     eyebrow: 'REMOVE LINE BREAKS',
-    heading: 'Clean copied text in seconds.',
+    heading: 'Remove Line Breaks from Copied Text',
     intro: 'Turn broken lines into clean text. Remove unwanted line breaks, tidy extra spaces and copy a polished result.',
     sectionTitle: 'Fix awkward line breaks from copied text',
     sectionBody: 'Text copied from PDFs, email threads and web pages can contain hard line breaks in the middle of sentences. Use the line-break remover to join those lines into readable text. The cleanup happens in your browser, so the text stays on your device.',

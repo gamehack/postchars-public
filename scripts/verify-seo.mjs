@@ -1,10 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { decodeText, readMetaDescription } from './jsonld-coverage.mjs';
 
 const sitemap = await readFile(join(process.cwd(), 'dist', 'sitemap.xml'), 'utf8');
-const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+const urls = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => {
+  const loc = match[1].match(/<loc>([^<]+)<\/loc>/)?.[1];
+  if (!loc) throw new Error('Sitemap entry is missing a location');
+  if (!/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(match[1])) throw new Error('Sitemap entry is missing lastmod: ' + loc);
+  return loc;
+});
 if (urls.length !== 49) throw new Error('Expected 49 canonical URLs; found ' + urls.length);
 
+const seenDescriptions = new Map();
 let checkedPrerenders = 0;
 for (const url of urls) {
   const parsed = new URL(url);
@@ -19,6 +26,16 @@ for (const url of urls) {
   }
   if (!/<h1(?:\s|>)/i.test(html)) throw new Error('Missing H1 in ' + path);
   if (!html.includes('name="description"')) throw new Error('Missing meta description in ' + path);
+  const description = readMetaDescription(html);
+  const ogTag = html.match(/<meta\b[^>]*property=["']og:description["'][^>]*>/i);
+  const ogDescription = ogTag ? decodeText(ogTag[0].match(/\bcontent=["']([\s\S]*?)["']/i)?.[1] ?? '') : '';
+  if (!ogDescription) throw new Error('Missing og:description in ' + path);
+  if (ogDescription !== description) throw new Error('og:description does not match the meta description in ' + path);
+  if (seenDescriptions.has(ogDescription)) throw new Error('Duplicate description at ' + url + ' and ' + seenDescriptions.get(ogDescription));
+  seenDescriptions.set(ogDescription, url);
+  if (!html.includes('href="/favicon.ico"') || !html.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"') || !html.includes('href="/favicon.svg"')) {
+    throw new Error('Missing favicon or apple touch icon link in ' + path);
+  }
   if (!html.includes('property="og:image" content="https://postchars.com/postchars-og.png"')) throw new Error('Missing social sharing cover for ' + path);
   if (!html.includes('name="twitter:card" content="summary_large_image"')) throw new Error('Missing large Twitter card for ' + path);
   const adPattern = new RegExp(
@@ -273,3 +290,118 @@ for (const [file, requiredTypes] of coreSchema) {
   }
 }
 console.log('Core structured data verified: WebSite on the homepage, WebApplication and FAQPage on 9 tool pages');
+
+function pngSize(buffer, label) {
+  if (buffer.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error(label + ' is not a PNG');
+  return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
+}
+const appleIcon = await readFile(join(process.cwd(), 'dist', 'apple-touch-icon.png'));
+const [appleWidth, appleHeight] = pngSize(appleIcon, 'apple-touch-icon.png');
+if (appleWidth !== 180 || appleHeight !== 180) throw new Error('apple-touch-icon.png must be 180x180');
+const faviconIco = await readFile(join(process.cwd(), 'dist', 'favicon.ico'));
+if (faviconIco.subarray(0, 4).toString('hex') !== '00000100') throw new Error('favicon.ico is not an ICO file');
+const routes = JSON.parse(await readFile(join(process.cwd(), 'dist', '_routes.json'), 'utf8'));
+for (const pattern of ['/*.ico', '/*.png', '/*.txt', '/favicon.ico', '/apple-touch-icon.png', '/llms.txt']) {
+  if (!routes.exclude.includes(pattern)) throw new Error('Pages function routes no longer exclude ' + pattern);
+}
+const headers = await readFile(join(process.cwd(), 'dist', '_headers'), 'utf8');
+if (!/\/llms\.txt\s+Content-Type:\s*text\/plain;\s*charset=utf-8/i.test(headers)) {
+  throw new Error('llms.txt must be served as text/plain; charset=utf-8');
+}
+const llms = await readFile(join(process.cwd(), 'dist', 'llms.txt'), 'utf8');
+if (!llms.startsWith('# PostChars\n')) throw new Error('llms.txt is missing its title');
+if (/utm_/i.test(llms)) throw new Error('llms.txt must use canonical links without campaign parameters');
+
+const catalog = await readFile(join(process.cwd(), 'src', 'catalog.ts'), 'utf8');
+const toolBlock = catalog.slice(catalog.indexOf('export const toolCards'), catalog.indexOf('export const toolGroups'));
+const toolCount = [...toolBlock.matchAll(/href:\s*'\/[^']+\/'/g)].length;
+const rules = await readFile(join(process.cwd(), 'src', 'cross-platform-rules.ts'), 'utf8');
+const idBlock = rules.slice(rules.indexOf('export const CROSS_PLATFORM_IDS'), rules.indexOf('export const MAIN_PLATFORMS'));
+const platformCount = [...idBlock.matchAll(/'([a-z]+)'/g)].length;
+if (toolCount < 30 || platformCount !== 12) throw new Error('Unexpected tool or platform count: ' + toolCount + ' tools, ' + platformCount + ' platforms');
+const homeHtml = await readFile(join(process.cwd(), 'dist', 'index.html'), 'utf8');
+const aboutHtml = await readFile(join(process.cwd(), 'dist', 'about', 'index.html'), 'utf8');
+for (const [label, text] of [['homepage', homeHtml], ['about', aboutHtml], ['llms.txt', llms]]) {
+  if (!text.includes(toolCount + ' free') || !text.includes(platformCount + ' social')) {
+    throw new Error(label + ' does not state the ' + toolCount + ' tools and ' + platformCount + ' social fields consistently');
+  }
+}
+if (/more than thirty/i.test(aboutHtml) || /more than thirty/i.test(homeHtml)) {
+  throw new Error('Product copy still uses a vague tool count');
+}
+const aboutOrg = [...aboutHtml.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+  .map((match) => JSON.parse(match[1]))
+  .find((block) => block.mainEntity?.['@type'] === 'Organization');
+if (aboutOrg?.mainEntity?.logo?.url !== 'https://postchars.com/apple-touch-icon.png') throw new Error('About organization is missing its logo');
+for (const profile of ['https://github.com/gamehack/postchars-public', 'https://www.producthunt.com/posts/postchars']) {
+  if (!aboutOrg?.mainEntity?.sameAs?.includes(profile)) throw new Error('About organization sameAs is missing ' + profile);
+  if (!aboutHtml.includes('href="' + profile + '"')) throw new Error('About page does not link to ' + profile);
+}
+
+function visibleMain(html) {
+  const main = (html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, '').match(/<main[\s\S]*<\/main>/i) || [''])[0];
+  return decodeText(main);
+}
+function collectHowTos(html) {
+  const found = [];
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    const data = JSON.parse(match[1]);
+    const visit = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(visit); return; }
+      if (node['@type'] === 'HowTo') found.push(node);
+      Object.values(node).forEach(visit);
+    };
+    visit(data);
+  }
+  return found;
+}
+const howToPages = [
+  'guides/how-to-write-an-x-thread/index.html',
+  'guides/google-ads-rsa-headlines/index.html',
+  'guides/linkedin-hook-see-more/index.html',
+  'guides/youtube-title-description-best-practices/index.html',
+  'guides/twitter-urls-emoji-counting/index.html'
+];
+for (const file of howToPages) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  const howTos = collectHowTos(html);
+  if (!howTos.length) throw new Error('Procedural guide is missing HowTo structured data: ' + file);
+  const visible = visibleMain(html);
+  for (const howTo of howTos) {
+    if (!howTo.name || !visible.includes(decodeText(howTo.name))) throw new Error('HowTo name is not visible on ' + file);
+    const steps = Array.isArray(howTo.step) ? howTo.step : [];
+    if (steps.length < 3) throw new Error('HowTo on ' + file + ' does not have its visible steps');
+    for (const step of steps) {
+      if (step['@type'] !== 'HowToStep' || !step.text || !visible.includes(decodeText(step.text))) {
+        throw new Error('HowTo step is not visible on ' + file + ': ' + (step.text || step.name || ''));
+      }
+    }
+  }
+}
+for (const [file, heading] of [
+  ['remove-line-breaks/index.html', 'Remove Line Breaks from Copied Text'],
+  ['text-case-converter/index.html', 'Text Case Converter'],
+  ['word-counter/index.html', 'Free Online Word Counter'],
+  ['character-counter/index.html', 'Free Online Character Counter']
+]) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  const h1 = [...html.matchAll(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/gi)].map((match) => decodeText(match[1]));
+  if (h1.length !== 1 || h1[0] !== heading) throw new Error('Expected H1 "' + heading + '" in ' + file + ', found ' + h1.join(' | '));
+}
+const clusterLinks = [
+  ['remove-line-breaks/index.html', ['/text-diff-checker/', '/readability-checker/', '/keyword-density-checker/', '/twitter-character-counter/', '/telegram-bot-message-counter/', '/guides/twitter-urls-emoji-counting/']],
+  ['twitter-character-counter/index.html', ['/guides/twitter-urls-emoji-counting/', '/remove-line-breaks/', '/telegram-bot-message-counter/', '/text-diff-checker/', '/readability-checker/', '/keyword-density-checker/']],
+  ['guides/twitter-urls-emoji-counting/index.html', ['/twitter-character-counter/', '/remove-line-breaks/', '/telegram-bot-message-counter/', '/readability-checker/', '/text-diff-checker/', '/keyword-density-checker/']],
+  ['telegram-bot-message-counter/index.html', ['/remove-line-breaks/', '/twitter-character-counter/', '/guides/twitter-urls-emoji-counting/', '/readability-checker/', '/text-diff-checker/', '/keyword-density-checker/']],
+  ['readability-checker/index.html', ['/remove-line-breaks/', '/text-diff-checker/', '/keyword-density-checker/', '/twitter-character-counter/', '/guides/twitter-urls-emoji-counting/', '/telegram-bot-message-counter/']],
+  ['text-diff-checker/index.html', ['/remove-line-breaks/', '/readability-checker/', '/keyword-density-checker/', '/twitter-character-counter/', '/guides/twitter-urls-emoji-counting/', '/telegram-bot-message-counter/']],
+  ['keyword-density-checker/index.html', ['/text-diff-checker/', '/remove-line-breaks/', '/twitter-character-counter/', '/guides/twitter-urls-emoji-counting/', '/telegram-bot-message-counter/']]
+];
+for (const [file, hrefs] of clusterLinks) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  for (const href of hrefs) {
+    if (!html.includes('href="' + href + '"')) throw new Error('Missing contextual link ' + file + ' -> ' + href);
+  }
+}
+console.log('Icons, sitemap dates, Open Graph descriptions, llms.txt, organization data and HowTo steps verified');
