@@ -7,6 +7,66 @@
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;
 
+export const POSTCHARS_SAME_AS = [
+  'https://github.com/gamehack/postchars-public',
+  'https://www.producthunt.com/posts/postchars'
+];
+
+export const POSTCHARS_LOGO = {
+  '@type': 'ImageObject',
+  url: 'https://postchars.com/apple-touch-icon.png',
+  width: 180,
+  height: 180
+};
+
+export function postcharsOrganization() {
+  return {
+    '@type': 'Organization',
+    name: 'PostChars',
+    url: 'https://postchars.com/',
+    email: 'hello@postchars.com',
+    logo: POSTCHARS_LOGO,
+    sameAs: [...POSTCHARS_SAME_AS]
+  };
+}
+
+function isPostcharsOrganization(node) {
+  const type = node['@type'];
+  const types = Array.isArray(type) ? type : [type];
+  return types.includes('Organization') && node.name === 'PostChars';
+}
+
+function enrichNode(node) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) enrichNode(item);
+    return;
+  }
+  if (isPostcharsOrganization(node)) {
+    if (!node.url) node.url = 'https://postchars.com/';
+    if (!node.email) node.email = 'hello@postchars.com';
+    if (!node.logo) node.logo = POSTCHARS_LOGO;
+    const current = node.sameAs == null ? [] : (Array.isArray(node.sameAs) ? node.sameAs : [node.sameAs]);
+    const merged = [...current];
+    for (const url of POSTCHARS_SAME_AS) {
+      if (!merged.includes(url)) merged.push(url);
+    }
+    node.sameAs = merged;
+  }
+  for (const value of Object.values(node)) enrichNode(value);
+}
+
+export function enrichOrganizations(html) {
+  return html.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi, (full, json) => {
+    let data;
+    try { data = JSON.parse(json); } catch { return full; }
+    const before = JSON.stringify(data);
+    enrichNode(data);
+    if (JSON.stringify(data) === before) return full;
+    return jsonLdScript(data);
+  });
+}
+
 export function decodeText(value) {
   return String(value)
     .replace(/<span\b[^>]*class=["'][^"']*\bfaq-plus\b[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, '')
@@ -122,7 +182,7 @@ export function ensureStructuredData(html, canonicalUrl) {
       url: 'https://postchars.com/',
       description,
       inLanguage: 'en',
-      publisher: { '@type': 'Organization', name: 'PostChars', url: 'https://postchars.com/' }
+      publisher: postcharsOrganization()
     });
   }
 

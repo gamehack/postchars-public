@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ensureStructuredData } from './jsonld-coverage.mjs';
+import { ensureStructuredData, enrichOrganizations, readMetaDescription } from './jsonld-coverage.mjs';
 
 // Public source builds are independent of the original operator's analytics,
 // advertising accounts and domain verification. This script only enhances
@@ -49,10 +49,48 @@ for (const url of urls) {
     html = html.replace(/<\/head>/i, '<meta name="twitter:card" content="summary_large_image"></head>');
   }
 
+  html = ensureIcons(html);
+  html = ensureOgDescription(html);
+
   // Add WebSite, WebApplication and FAQPage blocks from the page's own copy
   // when those types are missing. No analytics or advertising identifiers.
   html = ensureStructuredData(html, url);
+  html = enrichOrganizations(html);
   await writeFile(file, html);
+}
+
+function escapeAttribute(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function ensureIcons(html) {
+  if (!/rel=["']apple-touch-icon["']/i.test(html)) {
+    const links = '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';
+    if (/href=["']\/favicon\.svg["']/i.test(html)) {
+      html = html.replace(/<link\b[^>]*href=["']\/favicon\.svg["'][^>]*>/i, (tag) => links + tag);
+    } else {
+      html = html.replace(/<\/head>/i, links + '</head>');
+    }
+  } else if (!/href=["']\/favicon\.ico["']/i.test(html)) {
+    html = html.replace(/<link\b[^>]*rel=["']apple-touch-icon["'][^>]*>/i, (tag) => '<link rel="icon" href="/favicon.ico" sizes="32x32">' + tag);
+  }
+  return html;
+}
+
+function ensureOgDescription(html) {
+  const description = readMetaDescription(html);
+  if (!description) return html;
+  const content = escapeAttribute(description);
+  const existing = html.match(/<meta\b[^>]*property=["']og:description["'][^>]*>/i);
+  if (!existing) {
+    const tag = '<meta property="og:description" content="' + content + '">';
+    if (/property=["']og:title["']/i.test(html)) {
+      return html.replace(/(<meta\b[^>]*property=["']og:title["'][^>]*>)/i, (title) => title + tag);
+    }
+    return html.replace(/<\/head>/i, () => tag + '</head>');
+  }
+  const updated = existing[0].replace(/\bcontent=["'][\s\S]*?["']/i, () => 'content="' + content + '"');
+  return html.replace(existing[0], () => updated);
 }
 
 const image = await readFile(join(root, 'postchars-og.png'));

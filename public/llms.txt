@@ -1,0 +1,78 @@
+# PostChars
+
+> PostChars (https://postchars.com/) is an independent collection of 33 free browser-based text tools and writing guides. Counting and editing run locally in the visitor's browser. Drafts are not uploaded to PostChars for processing.
+
+One tool, the cross-platform post checker, compares a single draft against 12 social and messaging fields. The other tools count, clean, compare or format text. Guides explain platform limits and cite the documentation they rely on. PostChars is not affiliated with the platforms it describes. A platform's own composer or API is the final authority; the numbers here are reference checks.
+
+## Counting methodology
+
+The general counters measure visible characters as Unicode grapheme clusters, using Intl.Segmenter where the browser supports it. Platform tools use the unit that platform documents:
+
+- Grapheme clusters: the general character counter, and planning counts for fields such as LinkedIn posts, Instagram captions and Bluesky text.
+- Unicode code points: Telegram Bot API sendMessage text, and the Pinterest Save-button description reference.
+- UTF-16 code units: TikTok Content Posting API Direct Post captions, Discord message length as a planning approximation, and browser maxlength fields.
+- UTF-8 bytes: Bluesky's 3,000-byte cap alongside its 300-grapheme cap, and the YouTube Data API description field, which is documented in bytes.
+- X / Twitter weighted length: twitter-text v3 via the twitter-text 3.1.0 library. Many emoji and many Chinese, Japanese and Korean characters weigh 2. A recognized URL weighs 23. The standard-post reference limit is 280. Longer subscription posts are not validated here.
+- SMS: GSM-7 (160 septets in one segment, 153 when concatenated; characters in the extension table use two septets) or UCS-2 (70 / 67). A character outside the GSM-7 alphabet switches the message to UCS-2.
+- Google Ads responsive search ads: 30 per headline, 90 per description and 15 per display path. Double-width characters, including many Chinese, Japanese and Korean characters, count as two in this estimate.
+
+Where a platform does not publish a firm limit, the tool says so instead of inventing one. Facebook page posts are a counting workspace without a claimed universal cap. Reddit titles use a 300-character editorial reference, not a verified universal limit.
+
+## Key tools
+
+- [All 33 tools](https://postchars.com/): the tool directory.
+- [Character counter](https://postchars.com/character-counter/): grapheme counts with and without spaces, plus words, sentences and reading time.
+- [Word counter](https://postchars.com/word-counter/): words, characters, sentences, paragraphs and a reading estimate at 225 words per minute.
+- [Cross-platform post checker](https://postchars.com/cross-platform-post-checker/): one draft against 12 social and messaging fields.
+- [X (Twitter) character counter](https://postchars.com/twitter-character-counter/): twitter-text weighted length for a standard post.
+- [Remove line breaks](https://postchars.com/remove-line-breaks/): join hard-wrapped lines from PDFs, email and similar pastes. Runs locally.
+- [Telegram bot message counter](https://postchars.com/telegram-bot-message-counter/): Telegram Bot API sendMessage, 4,096 characters after entity parsing.
+- [SMS segment counter](https://postchars.com/sms-character-counter/): GSM-7 and UCS-2 segment math.
+- [Readability checker](https://postchars.com/readability-checker/): Flesch Reading Ease and Flesch-Kincaid grade for English prose.
+- [Text diff checker](https://postchars.com/text-diff-checker/): local line, word or character comparison.
+- [Keyword density checker](https://postchars.com/keyword-density-checker/): phrase frequency in a draft. Not a ranking score.
+- [Google Ads character counter](https://postchars.com/google-ads-character-counter/): responsive search ad headlines, descriptions and paths.
+- [Unicode character inspector](https://postchars.com/unicode-character-inspector/): code points, UTF-8 bytes and invisible characters.
+
+## Guides
+
+- [Guides](https://postchars.com/guides/): all writing and character-limit guides.
+- [How X counts URLs, emoji and Chinese characters](https://postchars.com/guides/twitter-urls-emoji-counting/)
+- [Social media character limits: 12 platforms compared](https://postchars.com/guides/social-media-character-limits/)
+- [Google Ads character limits](https://postchars.com/guides/google-ads-character-limits/)
+- [How to write Google Ads RSA headlines](https://postchars.com/guides/google-ads-rsa-headlines/)
+- [How to structure an X thread](https://postchars.com/guides/how-to-write-an-x-thread/)
+- [LinkedIn post character limit](https://postchars.com/guides/linkedin-post-character-limit/)
+- [How to write a LinkedIn hook before “see more”](https://postchars.com/guides/linkedin-hook-see-more/)
+- [Instagram caption character limit](https://postchars.com/guides/instagram-caption-character-limit/)
+- [SMS: GSM-7 vs Unicode](https://postchars.com/guides/sms-gsm-7-vs-unicode/)
+- [YouTube titles and descriptions](https://postchars.com/guides/youtube-title-description-best-practices/)
+- [Readability scores explained](https://postchars.com/guides/readability-scores-explained/)
+
+## About
+
+- [About and methodology](https://postchars.com/about/): who operates the site, how limits are researched, and how to send a correction.
+- [Privacy](https://postchars.com/privacy/): local processing, optional analytics, and what is not uploaded.
+- [Contact](https://postchars.com/contact/): feedback and corrections. Email hello@postchars.com.
+- [Source code](https://github.com/gamehack/postchars-public): MIT-licensed public repository.
+- [Product Hunt](https://www.producthunt.com/posts/postchars): the PostChars launch page.
+
+## Official documentation cited on the site
+
+- [twitter-text](https://github.com/twitter/twitter-text): X weighted-counting rules used by the X counter.
+- [Google Ads: responsive search ads](https://support.google.com/google-ads/answer/7684791)
+- [Google Ads editorial policy](https://support.google.com/adspolicy/answer/6021546)
+- [Instagram Graph API: IG User Media](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media/): 2,200-character caption reference.
+- [LinkedIn Help: Post and share updates](https://www.linkedin.com/help/linkedin/answer/a528176)
+- [Instagram and Threads Help](https://help.instagram.com/)
+- [YouTube Data API: videos](https://developers.google.com/youtube/v3/docs/videos)
+- [YouTube Help: upload video details](https://support.google.com/youtube/answer/57407)
+- [TikTok Content Posting API: Direct Post](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post)
+- [Bluesky post lexicon](https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json)
+- [Discord Help: Sending Messages](https://support.discord.com/hc/en-us/articles/360034632292-Sending-Messages)
+- [Telegram Bot API: sendMessage](https://core.telegram.org/bots/api#sendmessage)
+- [Pinterest Developers: Save button](https://developers.pinterest.com/docs/web-features/buttons/)
+- [Reddit API](https://www.reddit.com/dev/api/): cited as context for the editorial title reference, not as a universal title cap.
+- [3GPP TS 23.038](https://www.3gpp.org/dynareport/23038.htm): SMS alphabet cited by the GSM-7 guide.
+- [Microsoft readability statistics](https://support.microsoft.com/en-us/word/get-your-document-s-readability-and-level-statistics-in-microsoft-word): Flesch and Flesch-Kincaid formulas cited by the readability tools.
+- [Google Search Central: creating helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content): cited by the keyword density checker, which does not treat density as a ranking score.

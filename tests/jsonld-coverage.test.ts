@@ -4,6 +4,7 @@ import {
   TITLE_MAX,
   collectSchemaTypes,
   decodeText,
+  enrichOrganizations,
   ensureStructuredData,
   extractFaqs,
   isToolPage,
@@ -58,6 +59,14 @@ describe('structured data coverage', () => {
       'Is my text uploaded?'
     ]);
     expect(ensureStructuredData(html, 'https://postchars.com/')).toBe(html);
+    const website = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((match) => JSON.parse(match[1]))
+      .find((block) => block['@type'] === 'WebSite');
+    expect(website?.publisher.logo.url).toBe('https://postchars.com/apple-touch-icon.png');
+    expect(website?.publisher.sameAs).toEqual([
+      'https://github.com/gamehack/postchars-public',
+      'https://www.producthunt.com/posts/postchars'
+    ]);
   });
 
   it('adds WebApplication and FAQPage to a core tool and keeps markup inside JSON', () => {
@@ -78,5 +87,19 @@ describe('structured data coverage', () => {
     expect(types.has('FAQPage')).toBe(true);
     expect(types.has('WebApplication')).toBe(false);
     expect(extractFaqs(html)).toEqual([{ question: 'Do spaces count?', answer: 'Yes. Ordinary spaces count.' }]);
+  });
+
+  it('adds a logo and the public profile links to a PostChars organization', () => {
+    const bare = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"PostChars","url":"https://postchars.com/"}</script>';
+    const once = enrichOrganizations(bare);
+    expect(enrichOrganizations(once)).toBe(once);
+    const data = JSON.parse(once.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(data.logo).toMatchObject({ url: 'https://postchars.com/apple-touch-icon.png', width: 180, height: 180 });
+    expect(data.sameAs).toEqual([
+      'https://github.com/gamehack/postchars-public',
+      'https://www.producthunt.com/posts/postchars'
+    ]);
+    const other = '<script type="application/ld+json">{"@type":"Organization","name":"Example"}</script>';
+    expect(enrichOrganizations(other)).toBe(other);
   });
 });

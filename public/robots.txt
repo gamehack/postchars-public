@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://postchars.com/sitemap.xml
+
+# Machine-readable site summary: https://postchars.com/llms.txt

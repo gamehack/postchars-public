@@ -536,7 +536,7 @@ export function App({ page }: { page: string }) {
             </div>
             <h3>How to use this X character counter</h3>
             <p>Type or paste your draft in the workspace above. X is selected by default on this page. Watch the <strong>X weighted</strong> value and the remaining characters indicator update instantly. When your draft fits the reference limit, copy the text and publish it in X.</p>
-            <p><a href="/guides/twitter-urls-emoji-counting/">Read our guide to X URLs, emoji and weighted characters</a>.</p>
+            <p>If the paste came from a PDF or an email, <a href="/remove-line-breaks/">remove line breaks</a> first. <a href="/guides/twitter-urls-emoji-counting/">Read the guide to X URLs, emoji and weighted characters</a> for the rules behind the table. Other message limits, including the <a href="/telegram-bot-message-counter/">Telegram bot message counter</a>, do not use this weighting.</p>
             <p className="x-guide-note">This is an independent reference tool, not an official X posting validator. The parser version is twitter-text 3.1.0; longer post options, special content and subsequent X changes may use different rules. Always confirm the final result in X before publishing.</p>
           </section>
         )}
