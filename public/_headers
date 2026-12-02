@@ -4,5 +4,13 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'
 
+# HSTS is limited to the production hosts. The same file is served on
+# *.pages.dev, and includeSubDomains there would cover preview hostnames.
+https://postchars.com/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+https://www.postchars.com/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

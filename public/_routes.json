@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/native-ad-frame.html",
+    "/guide-ad-frame.html",
+    "/*.css",
+    "/*.js",
+    "/*.svg",
+    "/*.png",
+    "/*.webp",
+    "/*.ico",
+    "/*.xml",
+    "/*.txt",
+    "/*.woff2"
+  ]
+}
