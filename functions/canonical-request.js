@@ -13,6 +13,16 @@ export const HSTS_VALUE = 'max-age=31536000; includeSubDomains';
 
 const PRODUCTION_HOSTS = new Set(['postchars.com', 'www.postchars.com']);
 
+/**
+ * Old public paths that must not become a second indexable page.
+ * Both slash forms land on the existing canonical tool in one 301,
+ * together with the host, HTTPS and tracking-parameter rules below.
+ */
+const LEGACY_PATHS = new Map([
+  ['/x-character-counter', '/twitter-character-counter/'],
+  ['/x-character-counter/', '/twitter-character-counter/']
+]);
+
 /** Click IDs and linker parameters that create indexed duplicates of a URL. */
 const CLICK_IDS = new Set([
   'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid', 'dclid',
@@ -103,6 +113,9 @@ export function canonicalRedirectTarget(requestUrl, headerSource) {
   for (const key of [...target.searchParams.keys()]) {
     if (isTrackingParam(key)) target.searchParams.delete(key);
   }
+
+  const legacyPath = LEGACY_PATHS.get(target.pathname);
+  if (legacyPath) target.pathname = legacyPath;
 
   if (target.href === effective.href) return null;
   return target.href;

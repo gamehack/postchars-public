@@ -9,7 +9,7 @@ const urls = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => {
   if (!/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(match[1])) throw new Error('Sitemap entry is missing lastmod: ' + loc);
   return loc;
 });
-if (urls.length !== 49) throw new Error('Expected 49 canonical URLs; found ' + urls.length);
+if (urls.length !== 51) throw new Error('Expected 51 canonical URLs; found ' + urls.length);
 
 const seenDescriptions = new Map();
 let checkedPrerenders = 0;
@@ -55,7 +55,7 @@ for (const url of urls) {
     checkedPrerenders += 1;
   }
 }
-if (checkedPrerenders !== 9) throw new Error('Expected nine pre-rendered tools');
+if (checkedPrerenders !== 11) throw new Error('Expected 11 pre-rendered pages');
 const privacyPolicy = await readFile(join(process.cwd(), 'dist', 'privacy/index.html'), 'utf8');
 if (!privacyPolicy.includes('Advertising integrations, publisher identifiers, ad-network scripts and ad frames are not included')) {
   throw new Error('Privacy policy must disclose that advertising is disabled in the default public release');
@@ -108,7 +108,7 @@ for(const [slug,mode,key] of platformEditorPages) {
 }
 if(!newToolHome.includes('Save version') || !newToolHome.includes('Reading speed') || !newToolHome.includes('Undo'))
  throw new Error('Missing accessible writing history features from React workspace');
-console.log('Platform and editing expansion verified: 11 tools linked, 33 directory entries, version controls');
+console.log('Platform and editing expansion verified: 11 tools linked, 35 directory entries, version controls');
 
 // Completion acceptance: all new tools must ship static indexable HTML,
 // functional inputs and a direct link from the prerendered tool directory.
@@ -134,7 +134,7 @@ for(const [slug,mode,input] of completionPages) {
 }
 if(!completionHome.includes('id="tool-search"') || !completionHome.includes('id="tool-group"')) throw new Error('Missing searchable tool directory');
 if(!completionHome.includes('postchars-draft-enabled-v1') && !(await readFile(join(process.cwd(),'src','main.tsx'),'utf8')).includes('postchars-draft-enabled-v1')) throw new Error('Missing opt-in draft feature');
-console.log('Completion acceptance verified: 7 earlier tools, 32 searchable tool cards, opt-in local draft, and structured metadata');
+console.log('Completion acceptance verified: 7 earlier tools, 35 searchable tool cards, opt-in local draft, and structured metadata');
 
 for (const [slug, heading, textareaId, mode] of [
   ['text-diff-checker', 'Text Diff Checker', 'diff-original', 'diff'],
@@ -281,7 +281,9 @@ const coreSchema = [
   ['linkedin-character-counter/index.html', ['WebApplication', 'FAQPage']],
   ['text-case-converter/index.html', ['WebApplication', 'FAQPage']],
   ['remove-line-breaks/index.html', ['WebApplication', 'FAQPage']],
-  ['cross-platform-post-checker/index.html', ['WebApplication', 'FAQPage']]
+  ['cross-platform-post-checker/index.html', ['WebApplication', 'FAQPage']],
+  ['threads-character-counter/index.html', ['WebApplication', 'FAQPage']],
+  ['youtube-title-counter/index.html', ['WebApplication', 'FAQPage']]
 ];
 for (const [file, requiredTypes] of coreSchema) {
   const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
@@ -289,7 +291,7 @@ for (const [file, requiredTypes] of coreSchema) {
     if (!html.includes('"@type":"' + type + '"')) throw new Error('Missing ' + type + ' JSON-LD on ' + file);
   }
 }
-console.log('Core structured data verified: WebSite on the homepage, WebApplication and FAQPage on 9 tool pages');
+console.log('Core structured data verified: WebSite on the homepage, WebApplication and FAQPage on 11 tool pages');
 
 function pngSize(buffer, label) {
   if (buffer.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error(label + ' is not a PNG');
@@ -383,7 +385,9 @@ for (const [file, heading] of [
   ['remove-line-breaks/index.html', 'Remove Line Breaks from Copied Text'],
   ['text-case-converter/index.html', 'Text Case Converter'],
   ['word-counter/index.html', 'Free Online Word Counter'],
-  ['character-counter/index.html', 'Free Online Character Counter']
+  ['character-counter/index.html', 'Free Online Character Counter'],
+  ['threads-character-counter/index.html', 'Threads Character Counter'],
+  ['youtube-title-counter/index.html', 'YouTube Title Character Counter']
 ]) {
   const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
   const h1 = [...html.matchAll(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/gi)].map((match) => decodeText(match[1]));
@@ -404,4 +408,21 @@ for (const [file, hrefs] of clusterLinks) {
     if (!html.includes('href="' + href + '"')) throw new Error('Missing contextual link ' + file + ' -> ' + href);
   }
 }
+const discoveryLinks = [
+  ['index.html', ['/threads-character-counter/', '/youtube-title-counter/']],
+  ['threads-character-counter/index.html', ['/cross-platform-post-checker/', '/guides/social-media-character-limits/']],
+  ['youtube-title-counter/index.html', ['/youtube-description-counter/', '/guides/youtube-title-description-best-practices/', '/cross-platform-post-checker/']],
+  ['youtube-description-counter/index.html', ['/youtube-title-counter/', '/guides/youtube-title-description-best-practices/']],
+  ['guides/youtube-title-description-best-practices/index.html', ['/youtube-title-counter/', '/youtube-description-counter/']],
+  ['guides/social-media-character-limits/index.html', ['/threads-character-counter/', '/youtube-title-counter/']],
+  ['cross-platform-post-checker/index.html', ['/threads-character-counter/', '/youtube-title-counter/']]
+];
+for (const [file, hrefs] of discoveryLinks) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  for (const href of hrefs) {
+    if (!html.includes('href="' + href + '"')) throw new Error('Missing discovery link ' + file + ' -> ' + href);
+    if (html.includes('href="' + href + '?utm_')) throw new Error('Discovery link includes a campaign parameter: ' + file + ' -> ' + href);
+  }
+}
+if (sitemap.includes('/x-character-counter')) throw new Error('Legacy X counter path must not be added to the sitemap');
 console.log('Icons, sitemap dates, Open Graph descriptions, llms.txt, organization data and HowTo steps verified');

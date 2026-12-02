@@ -1,6 +1,6 @@
 # PostChars
 
-> PostChars (https://postchars.com/) is an independent collection of 33 free browser-based text tools and writing guides. Counting and editing run locally in the visitor's browser. Drafts are not uploaded to PostChars for processing.
+> PostChars (https://postchars.com/) is an independent collection of 35 free browser-based text tools and writing guides. Counting and editing run locally in the visitor's browser. Drafts are not uploaded to PostChars for processing.
 
 One tool, the cross-platform post checker, compares a single draft against 12 social and messaging fields. The other tools count, clean, compare or format text. Guides explain platform limits and cite the documentation they rely on. PostChars is not affiliated with the platforms it describes. A platform's own composer or API is the final authority; the numbers here are reference checks.
 
@@ -8,7 +8,7 @@ One tool, the cross-platform post checker, compares a single draft against 12 so
 
 The general counters measure visible characters as Unicode grapheme clusters, using Intl.Segmenter where the browser supports it. Platform tools use the unit that platform documents:
 
-- Grapheme clusters: the general character counter, and planning counts for fields such as LinkedIn posts, Instagram captions and Bluesky text.
+- Grapheme clusters: the general character counter, and planning counts for fields such as LinkedIn posts, Instagram captions, Threads standard posts (500-character reference), YouTube video titles (100-character reference) and Bluesky text.
 - Unicode code points: Telegram Bot API sendMessage text, and the Pinterest Save-button description reference.
 - UTF-16 code units: TikTok Content Posting API Direct Post captions, Discord message length as a planning approximation, and browser maxlength fields.
 - UTF-8 bytes: Bluesky's 3,000-byte cap alongside its 300-grapheme cap, and the YouTube Data API description field, which is documented in bytes.
@@ -20,11 +20,13 @@ Where a platform does not publish a firm limit, the tool says so instead of inve
 
 ## Key tools
 
-- [All 33 tools](https://postchars.com/): the tool directory.
+- [All 35 tools](https://postchars.com/): the tool directory.
 - [Character counter](https://postchars.com/character-counter/): grapheme counts with and without spaces, plus words, sentences and reading time.
 - [Word counter](https://postchars.com/word-counter/): words, characters, sentences, paragraphs and a reading estimate at 225 words per minute.
 - [Cross-platform post checker](https://postchars.com/cross-platform-post-checker/): one draft against 12 social and messaging fields.
-- [X (Twitter) character counter](https://postchars.com/twitter-character-counter/): twitter-text weighted length for a standard post.
+- [X (Twitter) character counter](https://postchars.com/twitter-character-counter/): twitter-text weighted length for a standard post. Requests for `/x-character-counter/` permanently redirect here; that path is not a separate tool.
+- [Threads character counter](https://postchars.com/threads-character-counter/): standard-post reference of 500 visible graphemes. Extended text attachments are a different format. This is not a live Threads composer validation.
+- [YouTube title counter](https://postchars.com/youtube-title-counter/): video-title planning count against the documented 100-character limit. Descriptions use the separate YouTube description counter.
 - [Remove line breaks](https://postchars.com/remove-line-breaks/): join hard-wrapped lines from PDFs, email and similar pastes. Runs locally.
 - [Telegram bot message counter](https://postchars.com/telegram-bot-message-counter/): Telegram Bot API sendMessage, 4,096 characters after entity parsing.
 - [SMS segment counter](https://postchars.com/sms-character-counter/): GSM-7 and UCS-2 segment math.

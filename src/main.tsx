@@ -463,6 +463,16 @@ export function App({ page }: { page: string }) {
             <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>What counts toward an Instagram caption?</h2><p>Review the 2,200-character reference, hashtags, emoji, and practical caption drafting checks.</p></div><a href="/guides/instagram-caption-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'instagram_caption_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
           </section>
         )}
+        {pageKey === 'threadsCharacterCounter' && (
+          <section className="related-guide-section" aria-label="Threads character limit reference">
+            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Where the 500-character Threads reference comes from</h2><p>See how a standard Threads post is counted beside the other 11 fields in the 12-platform comparison.</p></div><a href="/guides/social-media-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'social_media_limits' })}>Read the comparison <ArrowUpRight size={15} /></a></div>
+          </section>
+        )}
+        {pageKey === 'youtubeTitleCounter' && (
+          <section className="related-guide-section" aria-label="YouTube title and description guide">
+            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>YouTube title and description limits</h2><p>Review the 100-character title, the separate description field, and what viewers see before the title is cut off.</p></div><a href="/guides/youtube-title-description-best-practices/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'youtube_title_description' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+          </section>
+        )}
         <section className="tools-section" id="all-tools">
           <div className="section-heading tools-heading">
             <div><div className="section-kicker">THE TOOLKIT</div><h2>One place for everyday text tasks.</h2></div>

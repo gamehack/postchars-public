@@ -9,6 +9,8 @@ const pages = [
   ['character-counter/index.html', 'characterCounter'],
   ['word-counter/index.html', 'wordCounter'],
   ['twitter-character-counter/index.html', 'twitterCharacterCounter'],
+  ['threads-character-counter/index.html', 'threadsCharacterCounter'],
+  ['youtube-title-counter/index.html', 'youtubeTitleCounter'],
   ['google-ads-character-counter/index.html', 'googleAdsCounter'],
   ['instagram-caption-counter/index.html', 'instagramCaptionCounter'],
   ['linkedin-character-counter/index.html', 'linkedinCharacterCounter'],
