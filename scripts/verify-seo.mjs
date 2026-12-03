@@ -386,12 +386,30 @@ for (const [file, heading] of [
   ['text-case-converter/index.html', 'Text Case Converter'],
   ['word-counter/index.html', 'Free Online Word Counter'],
   ['character-counter/index.html', 'Free Online Character Counter'],
-  ['threads-character-counter/index.html', 'Threads Character Counter'],
+  ['threads-character-counter/index.html', 'Threads Character Counter (500-Character Reference)'],
   ['youtube-title-counter/index.html', 'YouTube Title Character Counter']
 ]) {
   const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
   const h1 = [...html.matchAll(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/gi)].map((match) => decodeText(match[1]));
   if (h1.length !== 1 || h1[0] !== heading) throw new Error('Expected H1 "' + heading + '" in ' + file + ', found ' + h1.join(' | '));
+}
+for (const [file, articleHeading, deeperHeading] of [
+  ['threads-character-counter/index.html', 'How to check a standard Threads post', 'Where the 500-character Threads reference comes from'],
+  ['youtube-title-counter/index.html', 'How to check a YouTube title before Studio truncates it', 'YouTube title and description limits']
+]) {
+  const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
+  const articleAt = html.indexOf(articleHeading);
+  const faqAt = html.indexOf('Frequently asked questions');
+  const deeperAt = html.indexOf(deeperHeading);
+  const gridAt = html.indexOf('One place for everyday text tasks.');
+  if (articleAt < 0 || faqAt < 0 || deeperAt < 0 || gridAt < 0) {
+    throw new Error('Editorial layout markers missing on ' + file);
+  }
+  if (!(articleAt < faqAt && faqAt < deeperAt && deeperAt < gridAt)) {
+    throw new Error('Article and FAQ must precede the GO DEEPER card and the 35-tool directory on ' + file);
+  }
+  const grid = html.slice(gridAt, html.indexOf('BUILT FOR THE WAY YOU WRITE', gridAt));
+  if (/<h3\b/i.test(grid)) throw new Error('Tool directory headings compete with the page article on ' + file);
 }
 const clusterLinks = [
   ['remove-line-breaks/index.html', ['/text-diff-checker/', '/readability-checker/', '/keyword-density-checker/', '/twitter-character-counter/', '/telegram-bot-message-counter/', '/guides/twitter-urls-emoji-counting/']],
