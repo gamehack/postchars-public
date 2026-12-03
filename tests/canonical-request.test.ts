@@ -153,7 +153,7 @@ describe('static SEO configuration', () => {
     ]));
     expect(hrefs).not.toContain('/x-character-counter/');
     expect(pageData.threadsCharacterCounter).toMatchObject({
-      heading: 'Threads Character Counter',
+      heading: 'Threads Character Counter (500-Character Reference)',
       defaultPlatform: 'threads'
     });
     expect(pageData.youtubeTitleCounter).toMatchObject({
@@ -167,7 +167,7 @@ describe('static SEO configuration', () => {
     expect(sitemap).toContain('<loc>https://postchars.com/youtube-title-counter/</loc><lastmod>2026-12-02</lastmod>');
 
     for (const [file, h1] of [
-      ['threads-character-counter/index.html', 'Threads Character Counter'],
+      ['threads-character-counter/index.html', 'Threads Character Counter (500-Character Reference)'],
       ['youtube-title-counter/index.html', 'YouTube Title Character Counter']
     ] as const) {
       const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -181,6 +181,79 @@ describe('static SEO configuration', () => {
       expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
       expect(html).toContain('"@type":"WebApplication"');
       expect(html).not.toContain('utm_');
+      expect(html).not.toContain('SoftwareApplication');
+    }
+    const titles = [
+      ['threads-character-counter/index.html', 'Threads Counter: 500-Character Reference | PostChars'],
+      ['youtube-title-counter/index.html', 'YouTube Title Counter: 100 Characters | PostChars']
+    ] as const;
+    for (const [file, expectedTitle] of titles) {
+      const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+      const title = decodeText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '');
+      expect(title).toBe(expectedTitle);
+      expect(html).toContain('property="og:title" content="' + expectedTitle + '"');
+    }
+    expect(readMetaDescription(readFileSync(new URL('../youtube-title-counter/index.html', import.meta.url), 'utf8')))
+      .toBe('Check a YouTube video title against the documented 100-character limit. Counts visible characters in your browser; this is not the description field.');
+    expect(pageData.threadsCharacterCounter.faqs.map((faq) => faq.question)).toEqual([
+      'What is the Threads character limit?',
+      'How are Threads characters counted here?',
+      'Do links use the X 23-character weight?',
+      'Is this an official Threads or Meta tool?',
+      'Is my Threads draft uploaded?',
+      'Can I check the same draft on X, Instagram, or LinkedIn?'
+    ]);
+    expect(pageData.youtubeTitleCounter.faqs.at(-1)).toMatchObject({
+      question: 'How are title characters counted here?',
+      answer: 'This page counts visible grapheme clusters against the documented 100-character title limit, the same planning unit the cross-platform checker uses for the YouTube title field. YouTube Studio’s own counter is the final authority.'
+    });
+    const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(home).toContain('href="/threads-character-counter/">Threads Counter');
+    expect(home).toContain('href="/youtube-title-counter/">YouTube Title Counter');
+    const articles = readFileSync(new URL('../src/page-articles.tsx', import.meta.url), 'utf8');
+    expect(articles.split('/threads-character-counter/').length - 1).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps the cross-platform checker copy, static 12-field table and careful limits', () => {
+    const html = readFileSync(new URL('../cross-platform-post-checker/index.html', import.meta.url), 'utf8');
+    const title = decodeText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '');
+    expect(title).toBe('Cross-Platform Post Checker: 12 Fields | PostChars');
+    expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
+    expect(html).toContain('property="og:title" content="Cross-Platform Post Checker: 12 Fields | PostChars"');
+    expect(readMetaDescription(html)).toBe('Compare 12 social and messaging fields, including X weighted rules, Bluesky UTF-8 and scoped Reddit, Facebook and Pinterest references. Free and private.');
+    expect(html).toContain('<h1>Cross-Platform Post Checker for 12 Social and Messaging Fields</h1>');
+    expect(html).not.toContain('SoftwareApplication');
+    expect(html).toContain('"description":"Compare 12 social and messaging fields, including X weighted rules, Bluesky UTF-8 and scoped Reddit, Facebook and Pinterest references. Free and private."');
+    expect(html).toContain('"@type":"HowTo"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('Paste the draft exactly as you intend to publish it, including links, mentions, hashtags and line breaks.');
+    const table = html.match(/<table\b[^>]*\bid="field-guide"[\s\S]*?<\/table>/i);
+    expect(table?.[0].match(/<tr><td>/g)).toHaveLength(12);
+    expect(table?.[0]).toContain('Planning reference for a standard post');
+    expect(table?.[0]).toContain('not a verified universal title cap');
+    expect(table?.[0]).toContain('No verified universal cap');
+    expect(table?.[0]).toContain('Not the description, and not a mobile truncation cutoff');
+    expect(table?.[0]).not.toMatch(/40\s*[–-]\s*50|under-70|under 70/);
+    for (const href of [
+      '/reddit-title-character-counter/',
+      '/facebook-post-character-counter/',
+      '/pinterest-description-counter/',
+      '/threads-character-counter/',
+      '/youtube-title-counter/',
+      '/youtube-description-counter/',
+      '/guides/social-media-character-limits/'
+    ]) {
+      expect(html).toContain('href="' + href + '"');
+    }
+    for (const question of [
+      'Is the same text valid everywhere?',
+      'Is my text uploaded?',
+      'Why are counts different?',
+      'Which 12 fields does this checker compare?',
+      'Which limits are official, and which are only planning references?',
+      'Is the YouTube description one of the 12 fields?'
+    ]) {
+      expect(html).toContain('<h3>' + question + '</h3>');
     }
   });
 

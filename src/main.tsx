@@ -90,9 +90,28 @@ function PrivacyConsentBanner({
   );
 }
 
+function FaqSection({ faqs }: { faqs: { question: string; answer: string }[] }) {
+  return (
+    <section className="faq-section">
+      <div className="faq-heading">
+        <div className="section-kicker">GOOD TO KNOW</div>
+        <h2>Frequently asked questions</h2>
+        <p>Clear answers about counting, formatting and privacy.</p>
+      </div>
+      <div className="faq-list">
+        {faqs.map((faq) => <details className="faq-item" key={faq.question}><summary>{faq.question}<span className="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}
+      </div>
+    </section>
+  );
+}
+
 export function App({ page }: { page: string }) {
   const pageKey = page in pageData ? page : 'home';
   const config = pageData[pageKey];
+  // Threads and YouTube titles share this order so their own article and FAQ
+  // come before the 35-tool directory, and the GO DEEPER card is not an H2
+  // teaser ahead of that explanation.
+  const editorialFirst = pageKey === 'threadsCharacterCounter' || pageKey === 'youtubeTitleCounter';
   const [text, setText] = useState('');
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | ''>(config.defaultPlatform ?? '');
   const [copied, setCopied] = useState(false);
@@ -463,15 +482,21 @@ export function App({ page }: { page: string }) {
             <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>What counts toward an Instagram caption?</h2><p>Review the 2,200-character reference, hashtags, emoji, and practical caption drafting checks.</p></div><a href="/guides/instagram-caption-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'instagram_caption_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
           </section>
         )}
-        {pageKey === 'threadsCharacterCounter' && (
-          <section className="related-guide-section" aria-label="Threads character limit reference">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Where the 500-character Threads reference comes from</h2><p>See how a standard Threads post is counted beside the other 11 fields in the 12-platform comparison.</p></div><a href="/guides/social-media-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'social_media_limits' })}>Read the comparison <ArrowUpRight size={15} /></a></div>
-          </section>
-        )}
-        {pageKey === 'youtubeTitleCounter' && (
-          <section className="related-guide-section" aria-label="YouTube title and description guide">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>YouTube title and description limits</h2><p>Review the 100-character title, the separate description field, and what viewers see before the title is cut off.</p></div><a href="/guides/youtube-title-description-best-practices/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'youtube_title_description' })}>Read the guide <ArrowUpRight size={15} /></a></div>
-          </section>
+        {editorialFirst && (
+          <>
+            {pageArticles[pageKey]}
+            <FaqSection faqs={config.faqs} />
+            {pageKey === 'threadsCharacterCounter' && (
+              <section className="related-guide-section" aria-label="Threads character limit reference">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Where the 500-character Threads reference comes from</h2><p>See how a standard Threads post is counted beside the other 11 fields in the 12-platform comparison.</p></div><a href="/guides/social-media-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'social_media_limits' })}>Read the comparison <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
+            {pageKey === 'youtubeTitleCounter' && (
+              <section className="related-guide-section" aria-label="YouTube title and description guide">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>YouTube title and description limits</h2><p>Review the 100-character title, the separate description field, and what viewers see before the title is cut off.</p></div><a href="/guides/youtube-title-description-best-practices/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'youtube_title_description' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
+          </>
         )}
         <section className="tools-section" id="all-tools">
           <div className="section-heading tools-heading">
@@ -487,7 +512,7 @@ export function App({ page }: { page: string }) {
             {filteredTools.map((tool, index) => (
               <a className="tool-card" href={tool.href} key={tool.href}>
                 <div className="tool-card-top"><span className="tool-index">{String(index + 1).padStart(2, '0')}</span><span className="tool-tag">{tool.tag}</span></div>
-                <h3>{tool.title}</h3><p>{tool.description}</p>
+                {editorialFirst ? <p className="tool-card-title">{tool.title}</p> : <h3>{tool.title}</h3>}<p>{tool.description}</p>
                 <span className="tool-link">Open tool <ArrowUpRight size={15} /></span>
               </a>
             ))}
@@ -568,7 +593,7 @@ export function App({ page }: { page: string }) {
           </section>
         )}
 
-        {pageArticles[pageKey]}
+        {!editorialFirst && pageArticles[pageKey]}
 
         <section className="info-section">
           <div className="info-copy">
@@ -590,16 +615,7 @@ export function App({ page }: { page: string }) {
           </div>
         </section>
 
-        <section className="faq-section">
-          <div className="faq-heading">
-            <div className="section-kicker">GOOD TO KNOW</div>
-            <h2>Frequently asked questions</h2>
-            <p>Clear answers about counting, formatting and privacy.</p>
-          </div>
-          <div className="faq-list">
-            {config.faqs.map((faq) => <details className="faq-item" key={faq.question}><summary>{faq.question}<span className="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}
-          </div>
-        </section>
+        {!editorialFirst && <FaqSection faqs={config.faqs} />}
       </main>
 
       <footer className="footer">

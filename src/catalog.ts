@@ -68,7 +68,7 @@ export const pageData: Record<string, PageConfig> = {
   },
   threadsCharacterCounter: {
     eyebrow: 'THREADS CHARACTER COUNTER',
-    heading: 'Threads Character Counter',
+    heading: 'Threads Character Counter (500-Character Reference)',
     intro: 'Draft a standard Threads post and compare it with the 500-character reference. The count uses visible characters, and the Threads composer remains the final check.',
     sectionTitle: 'A reference for standard Threads posts',
     sectionBody: 'This page checks a standard Threads post against the same 500-character reference used in the cross-platform checker. It counts visible graphemes. Extended text attachments are a different format, and the Threads app is the final validator.',
@@ -77,7 +77,9 @@ export const pageData: Record<string, PageConfig> = {
       { question: 'What is the Threads character limit?', answer: 'PostChars uses a 500-character reference for a standard Threads post, counted as visible graphemes. Extended text attachments are a different format. The Threads composer is the final validator, and the figure is a planning reference rather than a live reading of the app.' },
       { question: 'How are Threads characters counted here?', answer: 'The counter uses visible grapheme clusters, the same unit as the Threads field in the cross-platform checker. A visible emoji generally counts as one. The platform panel also shows Unicode code points and UTF-16 units so you can see where those measures differ.' },
       { question: 'Do links use the X 23-character weight?', answer: 'No. This counter counts the visible characters in the text you paste, including a URL. It does not apply the twitter-text fixed link weight used on the X counter.' },
-      { question: 'Is this an official Threads or Meta tool?', answer: 'No. PostChars is independent and is not affiliated with Threads, Instagram or Meta.' }
+      { question: 'Is this an official Threads or Meta tool?', answer: 'No. PostChars is independent and is not affiliated with Threads, Instagram or Meta.' },
+      { question: 'Is my Threads draft uploaded?', answer: 'No. The count runs in your browser. PostChars does not publish the text to Threads.' },
+      { question: 'Can I check the same draft on X, Instagram, or LinkedIn?', answer: 'Yes. Paste it into the cross-platform post checker, which includes Threads as one of 12 social and messaging fields. For an Instagram caption, use the Instagram caption counter. A draft that fits Threads can still fail on X because X uses weighted counts for many emoji and recognized URLs.' }
     ]
   },
   youtubeTitleCounter: {
@@ -91,7 +93,9 @@ export const pageData: Record<string, PageConfig> = {
       { question: 'What is the YouTube title character limit?', answer: 'The YouTube Data API documents a 100-character limit for a video title, and titles cannot contain < or >. This page counts visible characters against that 100-character reference. YouTube Studio is the final authority.' },
       { question: 'How many title characters show on mobile?', answer: 'YouTube does not publish one cutoff. Titles are truncated in search, recommendations and on phones before 100 characters, and the cutoff depends on the surface and the screen. A practical check is to read the first 40 to 50 characters on their own. Many effective titles fall well under 70 characters, but that is not an official ideal length.' },
       { question: 'Is 100 characters the YouTube description limit?', answer: 'No. The description is a separate field. YouTube Help documents a 5,000-character description limit, and the Data API describes that description limit in bytes. Use the YouTube description counter for that field.' },
-      { question: 'Does PostChars upload the title to YouTube?', answer: 'No. The count runs in your browser. Copy the finished title into YouTube Studio to publish it.' }
+      { question: 'Does PostChars upload the title to YouTube?', answer: 'No. The count runs in your browser. Copy the finished title into YouTube Studio to publish it.' },
+      { question: 'Does this counter check YouTube descriptions, tags, or comments?', answer: 'No. It only estimates the video title. Use the YouTube description counter for the description. Tags, chapters, hashtags, and comments are different fields and are not part of this 100-character check.' },
+      { question: 'How are title characters counted here?', answer: 'This page counts visible grapheme clusters against the documented 100-character title limit, the same planning unit the cross-platform checker uses for the YouTube title field. YouTube Studio’s own counter is the final authority.' }
     ]
   },
   instagramCaptionCounter: {
