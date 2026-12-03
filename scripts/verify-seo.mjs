@@ -393,23 +393,71 @@ for (const [file, heading] of [
   const h1 = [...html.matchAll(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/gi)].map((match) => decodeText(match[1]));
   if (h1.length !== 1 || h1[0] !== heading) throw new Error('Expected H1 "' + heading + '" in ' + file + ', found ' + h1.join(' | '));
 }
-for (const [file, articleHeading, deeperHeading] of [
+function toolGridMarkup(html) {
+  const marker = '<div class="tool-grid">';
+  const start = html.indexOf(marker);
+  if (start < 0) return '';
+  let depth = 0;
+  for (let i = start; i < html.length; i++) {
+    if (html.startsWith('<div', i)) depth += 1;
+    else if (html.startsWith('</div>', i)) {
+      depth -= 1;
+      if (depth === 0) return html.slice(start, i + '</div>'.length);
+    }
+  }
+  return '';
+}
+const directoryHeading = 'One place for everyday text tasks.';
+const faqHeading = 'Frequently asked questions';
+// Article H2, then FAQ, then any GO DEEPER card, then the 35-tool directory.
+// Pages without a related-guide card pass null for the third column.
+const editorialLayout = [
+  ['character-counter/index.html', 'How this character counter works, step by step', null],
+  ['word-counter/index.html', 'How words, sentences and reading time are counted', null],
+  ['twitter-character-counter/index.html', 'Practical X post examples and editing tips', 'Why URLs and emoji count differently on X'],
   ['threads-character-counter/index.html', 'How to check a standard Threads post', 'Where the 500-character Threads reference comes from'],
-  ['youtube-title-counter/index.html', 'How to check a YouTube title before Studio truncates it', 'YouTube title and description limits']
-]) {
+  ['youtube-title-counter/index.html', 'How to check a YouTube title before Studio truncates it', 'YouTube title and description limits'],
+  ['google-ads-character-counter/index.html', 'From character limits to headlines that work together', 'Google Ads headline and description limits'],
+  ['instagram-caption-counter/index.html', 'How to plan an Instagram caption that fits and gets read', 'What counts toward an Instagram caption?'],
+  ['linkedin-character-counter/index.html', 'Writing a LinkedIn post that fits and is worth expanding', "LinkedIn's 3,000-character post limit"],
+  ['text-case-converter/index.html', 'Choosing the right text case, with examples', null],
+  ['remove-line-breaks/index.html', 'Why copied text breaks, and how to fix it cleanly', null]
+];
+for (const [file, articleHeading, deeperHeading] of editorialLayout) {
   const html = await readFile(join(process.cwd(), 'dist', file), 'utf8');
-  const articleAt = html.indexOf(articleHeading);
-  const faqAt = html.indexOf('Frequently asked questions');
-  const deeperAt = html.indexOf(deeperHeading);
-  const gridAt = html.indexOf('One place for everyday text tasks.');
-  if (articleAt < 0 || faqAt < 0 || deeperAt < 0 || gridAt < 0) {
+  const text = decodeText(html);
+  const articleAt = text.indexOf(articleHeading);
+  const faqAt = text.indexOf(faqHeading);
+  const gridAt = text.indexOf(directoryHeading);
+  const deeperAt = deeperHeading ? text.indexOf(deeperHeading) : -1;
+  if (articleAt < 0 || faqAt < 0 || gridAt < 0 || (deeperHeading && deeperAt < 0)) {
     throw new Error('Editorial layout markers missing on ' + file);
   }
-  if (!(articleAt < faqAt && faqAt < deeperAt && deeperAt < gridAt)) {
+  const ordered = deeperHeading
+    ? articleAt < faqAt && faqAt < deeperAt && deeperAt < gridAt
+    : articleAt < faqAt && faqAt < gridAt;
+  if (!ordered) {
     throw new Error('Article and FAQ must precede the GO DEEPER card and the 35-tool directory on ' + file);
   }
-  const grid = html.slice(gridAt, html.indexOf('BUILT FOR THE WAY YOU WRITE', gridAt));
+  if (!deeperHeading && text.includes('GO DEEPER')) {
+    throw new Error('Unexpected GO DEEPER card on ' + file);
+  }
+  const grid = toolGridMarkup(html);
+  const titles = grid.match(/class="tool-card-title"/g) || [];
+  if (titles.length !== 35) throw new Error('Expected 35 tool-card titles in the directory on ' + file + ', found ' + titles.length);
   if (/<h3\b/i.test(grid)) throw new Error('Tool directory headings compete with the page article on ' + file);
+}
+const homeText = decodeText(homeHtml);
+const homeArticleAt = homeText.indexOf('Why character counts differ between tools and platforms');
+const homeFaqAt = homeText.indexOf(faqHeading);
+const homeGridAt = homeText.indexOf(directoryHeading);
+if (homeArticleAt < 0 || homeFaqAt < 0 || homeGridAt < 0 || !(homeGridAt < homeArticleAt && homeArticleAt < homeFaqAt)) {
+  throw new Error('Homepage must stay directory-first: the 35-tool directory precedes its article and FAQ');
+}
+const homeGrid = toolGridMarkup(homeHtml);
+const homeHeadings = homeGrid.match(/<h3\b/gi) || [];
+if (homeHeadings.length !== 35 || /tool-card-title/.test(homeGrid)) {
+  throw new Error('Homepage tool directory should keep its 35 card headings');
 }
 const clusterLinks = [
   ['remove-line-breaks/index.html', ['/text-diff-checker/', '/readability-checker/', '/keyword-density-checker/', '/twitter-character-counter/', '/telegram-bot-message-counter/', '/guides/twitter-urls-emoji-counting/']],

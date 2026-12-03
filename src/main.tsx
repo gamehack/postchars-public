@@ -108,10 +108,10 @@ function FaqSection({ faqs }: { faqs: { question: string; answer: string }[] }) 
 export function App({ page }: { page: string }) {
   const pageKey = page in pageData ? page : 'home';
   const config = pageData[pageKey];
-  // Threads and YouTube titles share this order so their own article and FAQ
-  // come before the 35-tool directory, and the GO DEEPER card is not an H2
-  // teaser ahead of that explanation.
-  const editorialFirst = pageKey === 'threadsCharacterCounter' || pageKey === 'youtubeTitleCounter';
+  // Every tool page leads with its own article and FAQ so the 35-tool
+  // directory does not outrank that explanation. GO DEEPER cards follow the
+  // FAQ. The homepage stays directory-first so it remains the navigation hub.
+  const editorialFirst = pageKey !== 'home';
   const [text, setText] = useState('');
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | ''>(config.defaultPlatform ?? '');
   const [copied, setCopied] = useState(false);
@@ -462,30 +462,30 @@ export function App({ page }: { page: string }) {
 
         <NativeAdSlot allowed={consent?.advertising === true} pageType={pageKey} />
 
-        {pageKey === 'twitterCharacterCounter' && (
-          <section className="related-guide-section" aria-label="Related X character counting guide">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Why URLs and emoji count differently on X</h2><p>Understand weighted characters, recognized links, CJK text and emoji before publishing.</p></div><a href="/guides/twitter-urls-emoji-counting/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'x_url_emoji_counting' })}>Read the guide <ArrowUpRight size={15} /></a></div>
-          </section>
-        )}
-        {pageKey === 'googleAdsCounter' && (
-          <section className="related-guide-section" aria-label="Related Google Ads character limits guide">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Google Ads headline and description limits</h2><p>Review responsive search ad field limits, weighted characters and practical copy checks.</p></div><a href="/guides/google-ads-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'google_ads_limits' })}>Read the guide <ArrowUpRight size={15} /></a></div>
-          </section>
-        )}
-        {pageKey === 'linkedinCharacterCounter' && (
-          <section className="related-guide-section" aria-label="LinkedIn post limit guide">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>LinkedIn's 3,000-character post limit</h2><p>Learn what counts, how line breaks and emoji affect text length, and how to edit a clear update.</p></div><a href="/guides/linkedin-post-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'linkedin_post_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
-          </section>
-        )}
-        {pageKey === 'instagramCaptionCounter' && (
-          <section className="related-guide-section" aria-label="Instagram caption length guide">
-            <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>What counts toward an Instagram caption?</h2><p>Review the 2,200-character reference, hashtags, emoji, and practical caption drafting checks.</p></div><a href="/guides/instagram-caption-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'instagram_caption_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
-          </section>
-        )}
         {editorialFirst && (
           <>
             {pageArticles[pageKey]}
             <FaqSection faqs={config.faqs} />
+            {pageKey === 'twitterCharacterCounter' && (
+              <section className="related-guide-section" aria-label="Related X character counting guide">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Why URLs and emoji count differently on X</h2><p>Understand weighted characters, recognized links, CJK text and emoji before publishing.</p></div><a href="/guides/twitter-urls-emoji-counting/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'x_url_emoji_counting' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
+            {pageKey === 'googleAdsCounter' && (
+              <section className="related-guide-section" aria-label="Related Google Ads character limits guide">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Google Ads headline and description limits</h2><p>Review responsive search ad field limits, weighted characters and practical copy checks.</p></div><a href="/guides/google-ads-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'google_ads_limits' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
+            {pageKey === 'linkedinCharacterCounter' && (
+              <section className="related-guide-section" aria-label="LinkedIn post limit guide">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>LinkedIn's 3,000-character post limit</h2><p>Learn what counts, how line breaks and emoji affect text length, and how to edit a clear update.</p></div><a href="/guides/linkedin-post-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'linkedin_post_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
+            {pageKey === 'instagramCaptionCounter' && (
+              <section className="related-guide-section" aria-label="Instagram caption length guide">
+                <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>What counts toward an Instagram caption?</h2><p>Review the 2,200-character reference, hashtags, emoji, and practical caption drafting checks.</p></div><a href="/guides/instagram-caption-character-limit/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'instagram_caption_limit' })}>Read the guide <ArrowUpRight size={15} /></a></div>
+              </section>
+            )}
             {pageKey === 'threadsCharacterCounter' && (
               <section className="related-guide-section" aria-label="Threads character limit reference">
                 <div className="related-guide-card"><div><span className="section-kicker">GO DEEPER</span><h2>Where the 500-character Threads reference comes from</h2><p>See how a standard Threads post is counted beside the other 11 fields in the 12-platform comparison.</p></div><a href="/guides/social-media-character-limits/" onClick={() => trackEvent('related_guide_click', { page_type: pageKey, guide: 'social_media_limits' })}>Read the comparison <ArrowUpRight size={15} /></a></div>
