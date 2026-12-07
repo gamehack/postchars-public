@@ -7,9 +7,30 @@
  * parameters, this module builds one 301 to the HTTPS apex without those
  * parameters. Preview hosts and the ad-frame origin are not rewritten to the
  * apex. privacy=1 and ad_debug=1 are application parameters and are kept.
+ * One exact, bounded campaign is retained on its designated guide only.
  */
 
 export const HSTS_VALUE = 'max-age=31536000; includeSubDomains';
+
+const SOCIAL_PILOT_PATH = '/guides/social-media-character-limits/';
+const SOCIAL_PILOT_PARAMS = new Map([
+  ['utm_source', new Set(['bluesky', 'threads'])],
+  ['utm_medium', new Set(['social'])],
+  ['utm_campaign', new Set(['postchars_checker_pilot_v2'])],
+  ['utm_content', new Set(['url_weight'])]
+]);
+
+function hasSocialPilotTags(url) {
+  if (url.pathname !== SOCIAL_PILOT_PATH) return false;
+
+  // Reject duplicate or differently cased spellings of the allowed keys.
+  const trackingNames = [...url.searchParams.keys()].map((key) => key.toLowerCase());
+  return [...SOCIAL_PILOT_PARAMS].every(([key, allowed]) => {
+    const values = url.searchParams.getAll(key);
+    return values.length === 1 && allowed.has(values[0]) &&
+      trackingNames.filter((name) => name === key).length === 1;
+  });
+}
 
 const PRODUCTION_HOSTS = new Set(['postchars.com', 'www.postchars.com']);
 
@@ -110,8 +131,11 @@ export function canonicalRedirectTarget(requestUrl, headerSource) {
     target.port = '';
   }
 
+  const retainSocialPilotTags = hasSocialPilotTags(target);
   for (const key of [...target.searchParams.keys()]) {
-    if (isTrackingParam(key)) target.searchParams.delete(key);
+    if (isTrackingParam(key) && !(retainSocialPilotTags && SOCIAL_PILOT_PARAMS.has(key))) {
+      target.searchParams.delete(key);
+    }
   }
 
   const legacyPath = LEGACY_PATHS.get(target.pathname);
