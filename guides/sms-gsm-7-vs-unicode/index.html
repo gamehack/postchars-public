@@ -27,6 +27,7 @@
 <tr><td>UCS-2 / UTF-16</td><td>16</td><td>70 units</td><td>67 units</td></tr>
 </tbody></table>
 <p>1,120 bits divided by 7 is 160; divided by 16 it is 70. When a message is longer than one SMS, the phone or gateway splits it into <strong>segments</strong> and adds a small User Data Header (UDH) to each one so the receiving phone can reassemble them in order. The header normally takes 6 bytes, which leaves room for 153 GSM-7 characters or 67 UCS-2 units per segment. The recipient sees one message, but the network carries, and most providers bill, several.</p>
+<p><strong>US and Canada toll-free SMS:</strong> On <a href="https://www.twilio.com/docs/glossary/what-sms-character-limit#messages-longer-than-160-bytes">Twilio’s toll-free routes</a>, use 152 GSM-7 septets or 66 Unicode units per segment once a message needs multiple segments. For example, 305 plain GSM-7 letters fit in two standard segments (153 + 152) but need three on that route (152 + 152 + 1). The free counter estimates standard segments. Check the destination and sender type with your provider before budgeting for a batch.</p>
 
 <h2>What is in the GSM-7 alphabet</h2>
 <p>The GSM 7-bit default alphabet, defined in the 3GPP specification TS 23.038, has 128 positions. It covers unaccented Latin letters, digits, common punctuation and a selection of accented and Greek letters chosen for European languages, including <code>é è ù ì ò Ç Ø ø Å å Ä ä Ö ö Ñ ñ Ü ü ß É Æ æ</code> and Greek capitals such as <code>Δ Φ Γ Λ Ω Π Ψ Σ Θ Ξ</code>. It also contains <code>@ £ $ ¥ ¡ ¿ §</code>.</p>

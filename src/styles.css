@@ -481,3 +481,10 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 .hero-shortcuts a:hover { color:#3325ad; }
 .hero-shortcuts a:focus-visible { outline:3px solid #b9b3ff; outline-offset:3px; border-radius:3px; }
 @media (max-width: 600px) { .hero-shortcuts { gap:12px; } }
+
+body[data-page="home"] .hero-intro{color:#566478}
+body[data-page="home"] .privacy-note{color:#2c745a}
+body[data-page="home"] .editor-bottom > span{color:#5d6a80}
+
+.hero-shortcuts .hero-platform-limits{display:none}
+@media(max-width:640px){.hero-shortcuts .hero-platform-limits{display:inline-flex;align-items:center;min-height:28px}}

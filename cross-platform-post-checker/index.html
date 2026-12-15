@@ -19,12 +19,14 @@
 <small class="eyebrow">FREE MULTI-PLATFORM TEXT TOOL</small>
 <h1>Cross-Platform Post Checker for 12 Social and Messaging Fields</h1>
 <p class="lead">Write once, check multiple platform character limits. Each platform may count links, emoji and Unicode differently. Your text stays in this browser and is never sent to our server.</p>
-<div class="cross-workspace"><label for="tool-input">Your post draft</label><textarea id="tool-input" maxlength="20000" rows="7" spellcheck="true" placeholder="Write or paste a post to compare across platforms…"></textarea>
-<div class="cross-actions"><button type="button" id="copy-button">Copy draft</button><button type="button" id="sample-button" aria-describedby="example-hint">Try example</button><button type="button" id="clear-button">Clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+<div class="cross-workspace"><label for="tool-input">Your post draft</label><textarea id="tool-input" maxlength="20000" rows="7" spellcheck="false" placeholder="Write or paste a post to compare across platforms…"></textarea>
+<span id="paste-status" role="status" aria-live="polite"></span>
+<div class="cross-actions"><button type="button" id="copy-button">Copy draft</button><button type="button" id="sample-button" aria-describedby="example-hint">Try example</button><button type="button" id="clear-button">Clear</button><button type="button" id="undo-clear-button" hidden>Undo clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
 <p id="example-hint" class="cross-example-hint">Try the example when the editor is empty. Copy your draft before clearing it.</p>
 <p id="summary" role="status" aria-live="polite">Start typing to see your platform checks.</p>
 <p>Over the standard X limit and want to keep the full draft? Use <strong>Copy draft</strong>, then open the <a href="/x-thread-splitter/" target="_blank" rel="noopener noreferrer">X Thread Splitter (opens in a new tab)</a> and paste. It makes numbered drafts, not published posts.</p>
-<div id="platform-grid" class="platform-grid" aria-label="Platform length comparisons"></div>
+<p id="over-limit-shortcut" hidden><button type="button" id="over-limit-jump">Jump to first over-limit result</button></p>
+<section aria-labelledby="platform-results-title"><h2 id="platform-results-title">Platform length comparisons</h2><div id="platform-grid" class="platform-grid"></div></section>
 </div>
 <h2>Plain-text platform excerpts</h2>
 <p>These previews show the beginning of your own draft. They do not simulate real social feeds or guarantee how the platform will truncate a post.</p>
@@ -34,7 +36,7 @@
 <section><h3>LinkedIn</h3><p id="preview-linkedin">Your text preview will appear here.</p></section>
 </div>
 <h2>How to read these results</h2>
-<p>For a field-by-field explanation of all 12 checks, including which limits are official, API-specific or planning references, read the <a href="/guides/social-media-character-limits/">Social Media Character Limits: 12 Platforms Compared</a> guide.</p>
+<p>For a field-by-field explanation of all 12 checks, including which limits are official, API-specific or planning references, read the <a href="/guides/social-media-character-limits/" target="_blank" rel="noopener">Social Media Character Limits: 12 Platforms Compared (opens in a new tab)</a> guide.</p>
 <p>The checker uses X's published weighted-count algorithm, Bluesky's documented grapheme and UTF-8 limits, and explicitly scoped rules for several API fields. Other platform limits are labelled planning references and may not match the current publisher app. Facebook has no verified universal hard limit. Reddit title and Pinterest prefilled descriptions are scoped references. An in-limit result is <strong>not</strong> a guarantee that a platform will accept the post.</p>
 <h2>The 12 fields, units and references</h2>
 <p>This table is the same 12 fields the checker compares. Figures and caveats match the <a href="/guides/social-media-character-limits/">12-platform comparison</a>. YouTube descriptions are a separate tool and are not one of these fields.</p>

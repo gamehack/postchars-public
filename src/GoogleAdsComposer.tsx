@@ -11,7 +11,7 @@ function AssetRow({ kind, index, value, limit, onChange, onRemove }: {
   kind: FieldKind; index: number; value: string; limit: number;
   onChange: (value: string) => void; onRemove?: () => void;
 }) {
-  const length = googleAdsLength(value);
+  const length = googleAdsLength(value.trim());
   const status = getGoogleAdsFieldStatus(value, limit);
   return (
     <div className={'rsa-asset-row' + (status === 'over' ? ' rsa-over' : '')}>
@@ -66,7 +66,7 @@ export default function GoogleAdsComposer() {
           <p>Build up to 15 headlines and 4 descriptions. All checks run in your browser; copy only when you're ready.</p>
         </div>
         <div className={'rsa-status' + (!validation.ready ? ' rsa-over' : '')}>
-          <strong>{validation.ready?'Ready for final Google Ads review':problems?problems+' over-limit fields':`Incomplete: ${validation.missingHeadlines} more headlines, ${validation.missingDescriptions} more descriptions`}</strong>
+          <strong>{validation.missingFirstPath?'Fill Path 1 before using Path 2':validation.ready?'Ready for final Google Ads review':problems?problems+' over-limit fields':`Incomplete: ${validation.missingHeadlines} more headlines, ${validation.missingDescriptions} more descriptions`}</strong>
           <span>{filledHeadlines}/3 minimum headlines · {filledDescriptions}/2 minimum descriptions</span>
         </div>
       </div>
@@ -107,9 +107,9 @@ export default function GoogleAdsComposer() {
         </div>
         <aside className="rsa-preview">
           <span className="section-kicker">LIVE REFERENCE PREVIEW</span>
-          <p className="rsa-preview-url">example.com/{paths.filter(Boolean).join('/') || 'your-page'}</p>
-          <h3>{headlines.filter(Boolean).slice(0, 3).join(' | ') || 'Your ad headline preview'}</h3>
-          <p>{descriptions.filter(Boolean).slice(0, 2).join(' ') || 'Your Google Search ad description preview appears here.'}</p>
+          <p className="rsa-preview-url">example.com/{validation.missingFirstPath ? 'your-page' : paths.map(v=>v.trim()).filter(Boolean).join('/') || 'your-page'}</p>
+          <h3>{headlines.map(v=>v.trim()).filter(Boolean).slice(0, 3).join(' | ') || 'Your ad headline preview'}</h3>
+          <p>{descriptions.map(v=>v.trim()).filter(Boolean).slice(0, 2).join(' ') || 'Your Google Search ad description preview appears here.'}</p>
           <div className="rsa-notice">Preview is illustrative: Google may reorder or omit assets. Character counts estimate Google Ads double-width rules; check all fields again in your Google Ads account.</div>
           <div className="rsa-guide-link">Official specifications: <a href="https://support.google.com/google-ads/answer/7684791" target="_blank" rel="noopener noreferrer">Google Ads Help</a></div>
         </aside>

@@ -22,9 +22,9 @@
 <h1>Social Media Character Limits: 12 Platforms Compared</h1>
 <p class="lead">Standard X posts allow 280 weighted characters, Instagram’s publishing API documents a 2,200-character caption limit, and standard LinkedIn posts allow 3,000 characters. The table compares 12 specific publishing fields, how PostChars counts each one, and where a limit is a planning reference.</p>
 <p><a href="/cross-platform-post-checker/"><strong>Open the free Cross-Platform Post Checker</strong></a> to compare one draft across 12 social and messaging fields. Text is processed locally in your browser.</p>
-<h2>Quick comparison: what the checker measures</h2>
+<h2 id="platform-limits-heading">Quick comparison: what the checker measures</h2>
 <p>The figures below describe the specific field implemented by PostChars, not a promise that every account, app version or publishing API accepts the same text. “Official/API” means the linked platform documentation states the field limit. “Reference” means the number or counting method is a useful planning estimate, not a verified universal enforcement rule.</p>
-<table><thead><tr><th scope="col">Platform</th><th scope="col">Field checked</th><th scope="col">Reference</th><th scope="col">Counting method</th><th scope="col">Scope</th></tr></thead><tbody>
+<div role="region" aria-labelledby="platform-limits-heading" tabindex="0" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">Platform</th><th scope="col">Field checked</th><th scope="col">Reference</th><th scope="col">Counting method</th><th scope="col">Scope</th></tr></thead><tbody>
 <tr><td>X</td><td><a href="/twitter-character-counter/">Standard post</a></td><td>280</td><td>Weighted units</td><td>Parser-based reference; recognized URLs use a fixed weight of 23. Paid and longer-post formats differ.</td></tr>
 <tr><td>Instagram</td><td><a href="/instagram-caption-counter/">Caption</a></td><td>2,200</td><td>Visible graphemes</td><td>Meta publishing API documents 2,200 characters; grapheme counting is an estimate, not API validation.</td></tr>
 <tr><td>LinkedIn</td><td><a href="/linkedin-character-counter/">Standard post</a></td><td>3,000</td><td>Visible graphemes</td><td>LinkedIn Help states 3,000 characters. Complex Unicode may count differently.</td></tr>
@@ -37,7 +37,7 @@
 <tr><td>Telegram</td><td><a href="/telegram-bot-message-counter/">Bot API message</a></td><td>4,096</td><td>Unicode code points</td><td>Bot API sendMessage text after entity parsing. Media captions have separate limits.</td></tr>
 <tr><td>Facebook</td><td><a href="/facebook-post-character-counter/">Page post draft</a></td><td>No verified universal cap</td><td>Visible graphemes</td><td>Count-only workspace. The checker deliberately does not invent a hard limit.</td></tr>
 <tr><td>Pinterest</td><td><a href="/pinterest-description-counter/">Pin description</a></td><td>500</td><td>Unicode code points</td><td>Official Save-button prefilled description limit, not a guarantee for every Pin composer field.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>For examples and drafting tips, see <a href="/guides/twitter-urls-emoji-counting/">how X counts links and emoji</a>, <a href="/guides/instagram-caption-character-limit/">what counts toward an Instagram caption</a>, and <a href="/guides/linkedin-post-character-limit/">how to edit a post within LinkedIn’s character limit</a>.</p>
 <h2>Why the counting method matters</h2>
 <p>Unicode text can be measured in several valid ways. A grapheme cluster is usually what a person perceives as one character; a code point is a Unicode value; JavaScript string length counts UTF-16 code units; and UTF-8 measures encoded bytes. These values can diverge for emoji, combining marks, flags and joined emoji sequences.</p>

@@ -133,6 +133,9 @@ export function App({ page }: { page: string }) {
   // FAQ. The homepage stays directory-first so it remains the navigation hub.
   const editorialFirst = pageKey !== 'home';
   const [text, setText] = useState('');
+  const [importStatus, setImportStatus] = useState('');
+  const latestImport = useRef(0);
+  const editorRevision = useRef(0);
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | ''>(config.defaultPlatform ?? '');
   const [copyFeedback, setCopyFeedback] = useState<{ draft: string; kind: 'copied' | 'unavailable' } | null>(null);
   const copyAttempt = useRef(0);
@@ -173,6 +176,7 @@ export function App({ page }: { page: string }) {
       if (permission) {
         const key = (prefix: string) => draftStorageKey(prefix, pageKey, permission);
         draftPermission.current = permission;
+        editorRevision.current++;
         setText(localStorage.getItem(key('postchars-draft-')) || '');
         const savedGoal = Number(localStorage.getItem(key('postchars-word-goal-')) || 0);
         setWordGoal(Number.isFinite(savedGoal) ? Math.max(0, Math.min(100000, savedGoal)) : 0);
@@ -281,6 +285,7 @@ export function App({ page }: { page: string }) {
 
   function applyText(value: string, forceCheckpoint = false) {
     if(value===text)return;
+    editorRevision.current++;
     const now=Date.now();
     if(forceCheckpoint || now-lastEditAt.current>HISTORY_GROUP_DELAY_MS){
       historyPast.current=boundedHistory(historyPast.current,text);
@@ -292,11 +297,13 @@ export function App({ page }: { page: string }) {
   function undoText() {
     const previous=historyPast.current.pop();if(previous===undefined)return;
     historyFuture.current=boundedHistory(historyFuture.current,text);
+    editorRevision.current++;
     lastEditAt.current=0;setText(previous);setHistoryChange(v=>v+1);
   }
   function redoText() {
     const next=historyFuture.current.pop();if(next===undefined)return;
     historyPast.current=boundedHistory(historyPast.current,text);
+    editorRevision.current++;
     lastEditAt.current=0;setText(next);setHistoryChange(v=>v+1);
   }
   function saveLocalVersion() {
@@ -321,10 +328,10 @@ export function App({ page }: { page: string }) {
   }
   const stats = useMemo(() => getTextStats(text), [text]);
   const filteredTools = useMemo(() => {
-    const term = toolSearch.trim().toLowerCase();
+    const term = toolSearch.trim().toLowerCase().replace(/\s+/g, ' ');
     return toolCards.filter(tool =>
       (toolCategory === 'All' || toolGroups[tool.tag] === toolCategory) &&
-      (tool.title + ' ' + tool.description + ' ' + tool.tag).toLowerCase().includes(term)
+      ((tool.title + ' ' + tool.description + ' ' + tool.tag).toLowerCase().includes(term) || tool.searchAliases?.includes(term))
     );
   }, [toolSearch, toolCategory]);
   // Use the same scoped platform rules as the unified checker. Compute only
@@ -369,21 +376,29 @@ export function App({ page }: { page: string }) {
   }
 
   async function importTextFile(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
+    const field = event.currentTarget;
+    const file = field.files?.[0];
     if (!file) return;
-    const ext=file.name.split('.').pop()?.toLowerCase();
+    const request = ++latestImport.current, revision = editorRevision.current;
+    field.value = '';
+    const ext = file.name.split('.').pop()?.toLowerCase();
     if (file.size > 2_000_000 || !ext || !['txt','md','csv','json','log'].includes(ext)) {
-      window.alert('Select a TXT, MD, CSV, JSON or LOG file no larger than 2 MB. PDF and DOCX are not supported in this browser-only reader.');
-      input.value = '';
+      setImportStatus('Choose a TXT, MD, CSV, JSON or LOG file no larger than 2 MB.');
       return;
     }
+    setImportStatus('Reading the selected file…');
     try {
-      applyText(await file.text(), true);
+      const value = await file.text();
+      if (request !== latestImport.current) return;
+      if (revision !== editorRevision.current) {
+        setImportStatus('Current draft kept. To replace it, choose the file again.');
+        return;
+      }
+      applyText(value, true);
+      setImportStatus('');
     } catch {
-      window.alert('Unable to read this text file.');
+      if (request === latestImport.current) setImportStatus('Unable to read this text file.');
     }
-    input.value = '';
   }
 
   function downloadText() {
@@ -415,7 +430,7 @@ export function App({ page }: { page: string }) {
           <span className="brand-name">postchars<span>.</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/cross-platform-post-checker/">All platform limits</a>
+          <a href={pageKey === 'home' ? '/guides/social-media-character-limits/' : '/cross-platform-post-checker/'}>{pageKey === 'home' ? 'Platform limits' : 'All platform limits'}</a>
           <a href="/character-counter/">Character Counter</a>
           <a href="/word-counter/">Word Counter</a>
           <a href="#all-tools">All tools</a>
@@ -435,6 +450,7 @@ export function App({ page }: { page: string }) {
               <nav className="hero-shortcuts" aria-label="Popular purpose-built text tools">
                 <a href="/twitter-character-counter/" onClick={() => trackEvent('hero_x_counter_click')}>X/Twitter Counter</a>
                 <a href="/google-ads-character-counter/" onClick={() => trackEvent('hero_google_ads_click')}>Google Ads Counter</a>
+                <a className="hero-platform-limits" href="/guides/social-media-character-limits/">Platform limits</a>
               </nav>
             </>}
             <div className="hero-proof">
@@ -477,6 +493,7 @@ export function App({ page }: { page: string }) {
             }} placeholder="Start typing or paste your text here…" spellCheck="true" />
             <div className="editor-bottom">
               <span>{text ? 'Live count is on' : 'Your text is processed locally — nothing is uploaded.'}{' '}
+                <span role="status">{importStatus}</span>
                 <span id="editor-copy-feedback" role="status">{currentCopyFeedback === 'unavailable' ? 'Could not copy automatically. Select the text and copy it manually.' : ''}</span>
               </span>
               <div className="editor-buttons">

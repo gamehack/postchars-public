@@ -19,8 +19,10 @@ export const GOOGLE_ADS_LIMITS = {
 
 export function getGoogleAdsFieldStatus(value: string, limit: number): 'empty' | 'ok' | 'over' {
   if (!value.trim()) return 'empty';
-  return googleAdsLength(value) > limit ? 'over' : 'ok';
+  return googleAdsLength(value.trim()) > limit ? 'over' : 'ok';
 }
+
+const orphanPath = (paths: string[]) => !paths[0]?.trim() && Boolean(paths[1]?.trim());
 
 export function createGoogleAdsExport(headlines: string[], descriptions: string[], paths: string[]): string {
   return [
@@ -32,7 +34,7 @@ export function createGoogleAdsExport(headlines: string[], descriptions: string[
     ...descriptions.filter((value) => value.trim()).map((value, i) => (i + 1) + '. ' + value.trim()),
     '',
     'Display paths:',
-    ...paths.map((value) => value.trim()).filter(Boolean),
+     ...(orphanPath(paths) ? ['Path 2 (requires Path 1): ' + paths[1].trim()] : paths.map((value) => value.trim()).filter(Boolean)),
     '',
     'Reference limits: headline 30, description 90, display path 15.',
     'Validate all assets in Google Ads before publishing.'
@@ -46,7 +48,8 @@ export function validateResponsiveSearchAd(headlines:string[],descriptions:strin
  const overLimit=[...headlines.map(v=>getGoogleAdsFieldStatus(v,30)),...descriptions.map(v=>getGoogleAdsFieldStatus(v,90)),...paths.map(v=>getGoogleAdsFieldStatus(v,15))].filter(x=>x==='over').length;
  const missingHeadlines=Math.max(0,3-filledHeadlines);
  const missingDescriptions=Math.max(0,2-filledDescriptions);
+ const missingFirstPath=orphanPath(paths);
  const tooManyHeadlines=headlines.length>15;
  const tooManyDescriptions=descriptions.length>4;
- return {filledHeadlines,filledDescriptions,overLimit,missingHeadlines,missingDescriptions,tooManyHeadlines,tooManyDescriptions,ready:!overLimit&&!missingHeadlines&&!missingDescriptions&&!tooManyHeadlines&&!tooManyDescriptions};
+ return {filledHeadlines,filledDescriptions,overLimit,missingHeadlines,missingDescriptions,tooManyHeadlines,tooManyDescriptions,missingFirstPath,ready:!overLimit&&!missingHeadlines&&!missingDescriptions&&!tooManyHeadlines&&!tooManyDescriptions&&!missingFirstPath};
 }

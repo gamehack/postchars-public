@@ -13,3 +13,6 @@
 .field-guide{min-width:680px}
 .cross-actions #sample-button:disabled{cursor:not-allowed;background:#f3f6fa;color:#53647c}
 .cross-example-hint{margin:0 0 .75rem;color:#40516a;font-size:.9rem}
+
+#over-limit-jump{min-height:44px;padding:.5rem .8rem;font:inherit;cursor:pointer}
+#over-limit-jump:focus-visible,.platform-card h3[tabindex="-1"]:focus-visible{outline:3px solid #4278dc;outline-offset:2px}

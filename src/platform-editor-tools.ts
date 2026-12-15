@@ -49,27 +49,56 @@ if(tool==='social'){
  loadLocalFile(update);exportText(()=>input().value);update();
 }
 if(tool==='thread'){
+ const copyAllButton=el<HTMLButtonElement>('copy-button');
+ const downloadButton=el<HTMLButtonElement>('export-button');
+ let payload='';
+ let draftRevision=0;
+ const setPayload=(value:string)=>{
+  payload=value;
+  copyAllButton.disabled=downloadButton.disabled=!value;
+ };
+ const copyCurrent=async(value:string,expectedRevision:number)=>{
+  if(!payload||expectedRevision!==draftRevision)return;
+  try{
+   await navigator.clipboard.writeText(value);
+   if(expectedRevision===draftRevision)show('copy-status','Copied.');
+  }catch{
+   if(expectedRevision===draftRevision)show('copy-status','Clipboard unavailable. Select the result to copy it.');
+  }
+ };
  const update=()=>{
-  const target=el<HTMLElement>('thread-results');target.replaceChildren();
+  const revision=++draftRevision;
+  setPayload('');
+  show('copy-status','');
+  const target=el('thread-results');
+  target.replaceChildren();
   const value=input().value;
   try{
-    const chunks=splitXThread(value);
-    show('thread-count',String(chunks.length));
-    if(!chunks.length){show('thread-status','Paste a draft to split it into numbered posts.');return;}
-    for(const [i,chunk] of chunks.entries()){
-      const block=document.createElement('div');block.className='pro-result-block';
-      const heading=document.createElement('strong');heading.textContent='Post '+(i+1)+' / '+chunks.length+' — '+unitCount(chunk,'x-weighted')+' weighted characters';
-      const text=document.createElement('p');text.textContent=chunk;
-      const btn=document.createElement('button');btn.type='button';btn.textContent='Copy post';btn.addEventListener('click',()=>void copy(chunk));
-      block.append(heading,text,btn);target.appendChild(block);
-    }
-    show('thread-status','Each post includes its numbered suffix in the X weighted count. Check links and formatting in X before publishing.');
-  }catch(e){show('thread-status',e instanceof Error?e.message:'Cannot split this draft.');show('thread-count','—');}
+   const chunks=splitXThread(value);
+   show('thread-count',String(chunks.length));
+   if(!chunks.length){show('thread-status','Paste a draft to split it into numbered posts.');return;}
+   for(const [i,chunk] of chunks.entries()){
+    const block=document.createElement('div');block.className='pro-result-block';
+    const heading=document.createElement('strong');heading.textContent='Post '+(i+1)+' / '+chunks.length+' — '+unitCount(chunk,'x-weighted')+' weighted characters';
+    const text=document.createElement('p');text.textContent=chunk;
+    const btn=document.createElement('button');btn.type='button';btn.textContent='Copy post';btn.addEventListener('click',()=>void copyCurrent(chunk,revision));
+    block.append(heading,text,btn);target.appendChild(block);
+   }
+   setPayload(chunks.join('\n\n'));
+   show('thread-status','Each post includes its numbered suffix in the X weighted count. Check links and formatting in X before publishing.');
+  }catch(e){target.replaceChildren();show('thread-status',e instanceof Error?e.message:'Cannot split this draft.');show('thread-count','—');}
  };
  input().addEventListener('input',update);
  document.getElementById('sample-button')?.addEventListener('click',()=>{input().value=('Here is a clear and useful explanation of a product improvement and what users can do with it. ').repeat(8);update();});
- el<HTMLButtonElement>('copy-button').addEventListener('click',()=>void copy([...el<HTMLElement>('thread-results').querySelectorAll('p')].map(p=>p.textContent||'').join('\n\n')));
- loadLocalFile(update);exportText(()=>[...el<HTMLElement>('thread-results').querySelectorAll('p')].map(p=>p.textContent||'').join('\n\n'));update();
+ copyAllButton.addEventListener('click',()=>void copyCurrent(payload,draftRevision));
+ downloadButton.addEventListener('click',()=>{
+  if(!payload)return;
+  const b=new Blob([payload],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=url;a.download='postchars-result.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ loadLocalFile(update);update();
 }
 if(tool==='identifier'){
  const style=el<HTMLSelectElement>('format-style');

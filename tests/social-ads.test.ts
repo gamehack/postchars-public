@@ -59,3 +59,35 @@ describe('Responsive search ad readiness',()=>{
   expect(validateResponsiveSearchAd(['a','b','c'],['hello','world'],[''])).toMatchObject({ready:true,overLimit:0});
  });
 });
+
+describe('RSA path dependency uses the same trimmed assets as readiness and export', () => {
+  const headlines = [' ' + 'H'.repeat(30) + ' ', ' Second headline ', 'Third headline'];
+  const descriptions = ['\n' + 'D'.repeat(90) + '\n', 'Another description'];
+  const second = 'c'.repeat(15);
+
+  it('distinguishes a missing first path from false whitespace-driven length errors', () => {
+    const paths = ['\u3000\t ', ' ' + second + ' '];
+    expect(validateResponsiveSearchAd(headlines, descriptions, paths)).toMatchObject({
+      ready: false, missingFirstPath: true, overLimit: 0,
+    });
+    expect(createGoogleAdsExport(headlines, descriptions, paths))
+      .toContain('Display paths:\nPath 2 (requires Path 1): ' + second + '\n\n');
+    expect(paths[0]).toBe('\u3000\t ');
+  });
+
+  it('clears the dependency once Path 1 has a real value and retains the previous clean export format', () => {
+    const paths = [' tools ', ' ' + second + ' '];
+    expect(validateResponsiveSearchAd(headlines, descriptions, paths)).toMatchObject({
+      ready: true, missingFirstPath: false, overLimit: 0,
+    });
+    expect(createGoogleAdsExport(headlines, descriptions, paths)).toContain('Display paths:\ntools\n' + second + '\n\n');
+  });
+
+  it('keeps both paths optional but does not suppress real length violations', () => {
+    expect(validateResponsiveSearchAd(headlines, descriptions, ['  ', '\t'])).toMatchObject({ready: true, missingFirstPath: false});
+    expect(validateResponsiveSearchAd(headlines, descriptions, [' tools ', ' 界界界界界界界界 ']))
+      .toMatchObject({ready: false, missingFirstPath: false, overLimit: 1});
+    expect(validateResponsiveSearchAd(headlines, descriptions, [' ', ' 界界界界界界界界 ']))
+      .toMatchObject({ready: false, missingFirstPath: true, overLimit: 1});
+  });
+});

@@ -14,6 +14,14 @@ export function checksForDraft(text:string):Check[]{
   advisory:r.rule.confidence!=='official',utf8Bytes:r.utf8Bytes,maxUtf8Bytes:r.rule.maxUtf8Bytes
  }));
 }
+function hasDraft(text:string){return /[^\s\p{Cf}]/u.test(text);}
+function previewSnippet(text:string){
+ if(text.length<=240)return text;
+ const segments=typeof Intl.Segmenter==='function' ? Array.from(new Intl.Segmenter().segment(text),s=>s.segment) : Array.from(text);
+ let out='';
+ for(const segment of segments){if(out.length+segment.length>240)break;out+=segment;}
+ return out+'…';
+}
 function mount(){
  const input=document.getElementById('tool-input') as HTMLTextAreaElement|null;
  const sampleButton=document.querySelector<HTMLButtonElement>('#sample-button');
@@ -21,6 +29,13 @@ function mount(){
  const summary=document.getElementById('summary');
  const status=document.getElementById('copy-status');
  if(!input||!grid||!summary||!status)return;
+ const jumpRegion=document.getElementById('over-limit-shortcut');
+ document.getElementById('over-limit-jump')?.addEventListener('click',()=>{
+  const heading=grid.querySelector<HTMLElement>('.platform-card[data-status="over"] h3');
+  if(!heading)return;
+  heading.tabIndex=-1;
+  heading.focus();
+ });
  function buildCard(item: Check) {
   const card=document.createElement('section');card.className='platform-card';card.dataset.checkId=item.id;
   const heading=document.createElement('h3');heading.textContent=item.label;card.append(heading);
@@ -44,6 +59,7 @@ function mount(){
  }
  function render(){
   if(sampleButton)sampleButton.disabled=input!.value.length>0;
+  const copy=document.querySelector<HTMLButtonElement>('#copy-button');if(copy)copy.disabled=!hasDraft(input!.value);
   const checks=checksForDraft(input!.value);
   for(const item of checks){
    let nodes=cards.get(item.id);
@@ -60,14 +76,42 @@ function mount(){
    writeText(nodes.note,item.note);
   }
   const exceeded=checks.filter(c=>c.exceeded).length;
-  summary!.textContent=input!.value?checks.length+' checked · '+exceeded+' over a reference limit. Final validation happens in each platform.':'Start typing to compare '+checks.length+' platform fields.';
-  const snippet=input!.value.slice(0,240)+(input!.value.length>240?'…':'');
+  if(jumpRegion)jumpRegion.hidden=exceeded===0;
+  summary!.textContent=hasDraft(input!.value)?checks.length+' checked · '+exceeded+' over a reference limit. Final validation happens in each platform.':'Start typing to compare '+checks.length+' platform fields.';
+  const snippet=hasDraft(input!.value)?previewSnippet(input!.value):'';
   for(const id of ['preview-x','preview-instagram','preview-linkedin']){const node=document.getElementById(id);if(node)node.textContent=snippet||'Your text preview will appear here.';}
  }
- input.addEventListener('input',render);
+ const pasteStatus=document.getElementById('paste-status');
+ const undoClear=document.querySelector<HTMLButtonElement>('#undo-clear-button');
+ let cleared:{value:string;start:number;end:number;direction:'forward'|'backward'|'none'}|null=null;
+ function clearPasteStatus(){if(pasteStatus)pasteStatus.textContent='';}
+ function forgetCleared(){cleared=null;if(undoClear)undoClear.hidden=true;}
+ input.addEventListener('paste',(event)=>{
+  if(!event.cancelable||!event.clipboardData||input.maxLength<0)return;
+  const pasted=event.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n');
+  if(!pasted)return;
+  const kept=input.value.length-(input.selectionEnd-input.selectionStart);
+  if(kept+pasted.length<=input.maxLength){clearPasteStatus();return;}
+  event.preventDefault();
+  if(pasteStatus)pasteStatus.textContent='This paste is too long for the editor. Your draft is unchanged. Paste a shorter excerpt.';
+ });
+ input.addEventListener('input',()=>{clearPasteStatus();forgetCleared();render();});
+ window.addEventListener('pagehide',()=>{clearPasteStatus();forgetCleared();});
+ undoClear?.addEventListener('click',()=>{
+  if(!cleared||input.value)return;
+  const {value,start,end,direction}=cleared;
+  clearPasteStatus();forgetCleared();
+  input.value=value;render();input.focus();input.setSelectionRange(start,end,direction);
+ });
  sampleButton?.addEventListener('click',()=>{if(input.value)return;input.value='A launch update with emoji ✨ and a link https://example.com';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();});
- document.getElementById('clear-button')?.addEventListener('click',()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();});
- document.getElementById('copy-button')?.addEventListener('click',async()=>{if(!input.value)return;try{await navigator.clipboard.writeText(input.value);status.textContent='Copied';}catch{status.textContent='Copy unavailable. Select the text to copy manually.';}});
+ document.getElementById('clear-button')?.addEventListener('click',()=>{
+  clearPasteStatus();if(!input.value)return;
+  cleared={value:input.value,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection};
+  input.value='';status.textContent='';
+  if(undoClear)undoClear.hidden=false;
+  render();input.focus();
+ });
+ document.getElementById('copy-button')?.addEventListener('click',async()=>{if(!hasDraft(input.value))return;try{await navigator.clipboard.writeText(input.value);status.textContent='Copied';}catch{status.textContent='Copy unavailable. Select the text to copy manually.';}});
  render();
 }
 if(typeof document!=='undefined')mount();

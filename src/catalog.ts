@@ -167,7 +167,7 @@ export const pageData: Record<string, PageConfig> = {
 export const platforms: { id: PlatformId; name: string; limit: number; detail: string }[] = MAIN_PLATFORMS;
 
 export const toolCards = [
-  { title: 'Cross-Platform Post Checker', description: 'Compare one draft against 12 social and messaging fields, with platform-specific counting rules and caveats.', href: '/cross-platform-post-checker/', tag: 'SOCIAL' },
+  { title: 'Cross-Platform Post Checker', description: 'Compare one draft against 12 social and messaging fields, with platform-specific counting rules and caveats.', href: '/cross-platform-post-checker/', tag: 'SOCIAL', searchAliases: ['real time social media character limits', 'real-time social media character limits', 'social media character limits', 'x threads character tool', 'x threads character tools'] },
   { title: 'Character Counter', description: 'Count every character, including spaces and punctuation.', href: '/character-counter/', tag: 'COUNT' },
   { title: 'Word Counter', description: 'Track words, sentences, paragraphs and reading time.', href: '/word-counter/', tag: 'COUNT' },
   { title: 'X Post Counter', description: 'Check a draft against the standard X post limit.', href: '/twitter-character-counter/', tag: 'SOCIAL' },
@@ -192,7 +192,7 @@ export const toolCards = [
   { title: 'YouTube Description Counter', description: 'Check YouTube video descriptions against the 5,000-character limit.', href: '/youtube-description-counter/', tag: 'SOCIAL' },
   { title: 'LinkedIn Headline Counter', description: 'Draft a profile headline with a clearly labelled length reference.', href: '/linkedin-headline-counter/', tag: 'SOCIAL' },
   { title: 'TikTok Caption Counter', description: 'Direct Post UTF-16 caption reference', href: '/tiktok-caption-counter/', tag: 'SOCIAL' },
-  { title: 'Bluesky Post Counter', description: 'Check Bluesky’s 300-grapheme post limit', href: '/bluesky-character-counter/', tag: 'SOCIAL' },
+  { title: 'Bluesky Post Counter', description: 'Check Bluesky’s 300-grapheme post limit', href: '/bluesky-character-counter/', tag: 'SOCIAL', searchAliases: ['bluesky character limit', 'bluesky character limits'] },
   { title: 'Reddit Title Counter', description: 'Draft subreddit titles with labelled reference limits', href: '/reddit-title-character-counter/', tag: 'SOCIAL' },
   { title: 'Discord Message Counter', description: 'Count standard Discord messages and Nitro caveats', href: '/discord-message-counter/', tag: 'SOCIAL' },
   { title: 'Telegram Bot Counter', description: 'Check Telegram Bot API message length', href: '/telegram-bot-message-counter/', tag: 'MESSAGING' },
