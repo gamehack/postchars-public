@@ -50,6 +50,7 @@ for (const url of urls) {
     html = html.replace(/<\/head>/i, '<meta name="twitter:card" content="summary_large_image"></head>');
   }
 
+  html = html.replace(/guide-consent\.js\?v=[a-zA-Z0-9-]+/g, 'guide-consent.js?v=20261215-1');
   html = ensureIcons(html);
   html = ensureOgDescription(html);
 

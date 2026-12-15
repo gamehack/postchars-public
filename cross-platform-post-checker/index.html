@@ -19,9 +19,10 @@
 <small class="eyebrow">FREE MULTI-PLATFORM TEXT TOOL</small>
 <h1>Cross-Platform Post Checker for 12 Social and Messaging Fields</h1>
 <p class="lead">Write once, check multiple platform character limits. Each platform may count links, emoji and Unicode differently. Your text stays in this browser and is never sent to our server.</p>
-<div class="cross-workspace"><label for="tool-input">Your post draft</label><textarea id="tool-input" maxlength="20000" rows="7" spellcheck="false" placeholder="Write or paste a post to compare across platforms…"></textarea>
+<p id="checker-reference">Live checking is not ready. You can still use the 12-field reference below. <a href="#field-guide">Read the 12-field reference</a></p>
+<div class="cross-workspace"><label for="tool-input">Your post draft</label><textarea id="tool-input" disabled maxlength="20000" rows="7" spellcheck="false" placeholder="Write or paste a post to compare across platforms…"></textarea>
 <span id="paste-status" role="status" aria-live="polite"></span>
-<div class="cross-actions"><button type="button" id="copy-button">Copy draft</button><button type="button" id="sample-button" aria-describedby="example-hint">Try example</button><button type="button" id="clear-button">Clear</button><button type="button" id="undo-clear-button" hidden>Undo clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+<div class="cross-actions"><button type="button" id="copy-button" disabled>Copy draft</button><button type="button" id="sample-button" disabled aria-describedby="example-hint">Try example</button><button type="button" id="clear-button" disabled>Clear</button><button type="button" id="undo-clear-button" hidden>Undo clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
 <p id="example-hint" class="cross-example-hint">Try the example when the editor is empty. Copy your draft before clearing it.</p>
 <p id="summary" role="status" aria-live="polite">Start typing to see your platform checks.</p>
 <p>Over the standard X limit and want to keep the full draft? Use <strong>Copy draft</strong>, then open the <a href="/x-thread-splitter/" target="_blank" rel="noopener noreferrer">X Thread Splitter (opens in a new tab)</a> and paste. It makes numbered drafts, not published posts.</p>

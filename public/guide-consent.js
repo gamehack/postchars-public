@@ -56,6 +56,17 @@
     document.body.appendChild(b);
   }
   var saved=readConsent();if(saved)applyConsent(saved);else showBanner();
+  window.addEventListener('storage',function(event){
+    if(event.storageArea!==window.localStorage||(event.key!==CONSENT_KEY&&event.key!==null))return;
+    var latest=readConsent();
+    // Follow opt-outs in other tabs without starting optional services there.
+    if((!latest||!latest.analytics)&&analyticsAllowed){
+      analyticsAllowed=false;
+      window.gtag('consent','update',{analytics_storage:'denied'});
+    }
+    if(!latest||!latest.advertising)unloadAd();
+  });
+
   document.querySelectorAll('[data-privacy-open]').forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();showBanner();});});
   if(new URLSearchParams(window.location.search).get('privacy')==='1'){window.history.replaceState({},'',window.location.pathname+window.location.hash);showBanner();}
   // Static tool pages share this consent controller. Measure interactions only

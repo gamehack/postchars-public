@@ -113,5 +113,8 @@ function mount(){
  });
  document.getElementById('copy-button')?.addEventListener('click',async()=>{if(!hasDraft(input.value))return;try{await navigator.clipboard.writeText(input.value);status.textContent='Copied';}catch{status.textContent='Copy unavailable. Select the text to copy manually.';}});
  render();
+ input.disabled=false;
+ const clear=document.querySelector<HTMLButtonElement>('#clear-button');if(clear)clear.disabled=false;
+ const reference=document.getElementById('checker-reference');if(reference)reference.hidden=true;
 }
 if(typeof document!=='undefined')mount();
