@@ -110,8 +110,18 @@ export function canonicalRedirectTarget(requestUrl, headerSource) {
     target.port = '';
   }
 
-  for (const key of [...target.searchParams.keys()]) {
-    if (isTrackingParam(key)) target.searchParams.delete(key);
+  // A single existing editor referral, not a general exception for campaign/visitor IDs.
+  const keepQjaiReferral = PRODUCTION_HOSTS.has(host) &&
+    target.pathname === '/cross-platform-post-checker/' &&
+    [...target.searchParams.keys()].filter(isTrackingParam).length === 3 &&
+    target.searchParams.get('utm_source') === 'tools_qjai' &&
+    target.searchParams.get('utm_medium') === 'referral' &&
+    target.searchParams.get('utm_campaign') === 'text_category';
+
+  if (!keepQjaiReferral) {
+    for (const key of [...target.searchParams.keys()]) {
+      if (isTrackingParam(key)) target.searchParams.delete(key);
+    }
   }
 
   const legacyPath = LEGACY_PATHS.get(target.pathname);

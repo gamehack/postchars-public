@@ -70,7 +70,7 @@ Where a platform does not publish a firm limit, the tool says so instead of inve
 - [YouTube Data API: videos](https://developers.google.com/youtube/v3/docs/videos)
 - [YouTube Help: upload video details](https://support.google.com/youtube/answer/57407)
 - [TikTok Content Posting API: Direct Post](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post)
-- [Bluesky post lexicon](https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json)
+- [Bluesky post lexicon](https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/feed/post.json)
 - [Discord Help: Sending Messages](https://support.discord.com/hc/en-us/articles/360034632292-Sending-Messages)
 - [Telegram Bot API: sendMessage](https://core.telegram.org/bots/api#sendmessage)
 - [Pinterest Developers: Save button](https://developers.pinterest.com/docs/web-features/buttons/)

@@ -93,5 +93,7 @@ export function densityCsv(rows: DensityRow[]): string {
 
 export function metaTagMarkup(title: string, description: string): string {
   const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return '<title>' + escape(title) + '</title>\n<meta name="description" content="' + escape(description) + '">';
+  const t = title.trim(), d = description.trim();
+  return [t ? '<title>' + escape(t) + '</title>' : '',
+    d ? '<meta name="description" content="' + escape(d) + '">' : ''].filter(Boolean).join('\n');
 }

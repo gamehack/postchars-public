@@ -54,3 +54,13 @@ export function transformText(value: string, action: TextAction): string {
   }
 }
 
+
+
+export function joinWrappedLines(value: string): string {
+  return value
+    .replace(/\r\n?/gu, '\n')
+    .split(/\n(?:[ \t]*\n)+/u)
+    .map((paragraph) => paragraph.replace(/[ \t\n]+/gu, ' ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}

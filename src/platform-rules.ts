@@ -15,7 +15,7 @@ export const SOCIAL_RULES: Record<PlatformKey, PlatformRule> = {
   },
   bluesky: {
     key:'bluesky',label:'Bluesky',field:'Post text',limit:300,unit:'graphemes',
-    confidence:'official',source:'https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/post.json',
+    confidence:'official',source:'https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/feed/post.json',
     scope:'app.bsky.feed.post lexicon',maxUtf8Bytes:3000,note:'Bluesky lexicon restricts text to 300 graphemes and 3,000 UTF-8 bytes. Both limits apply; validate facets in the client.'
   },
   reddit: {

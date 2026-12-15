@@ -35,6 +35,8 @@ if (tool === 'sms') {
 }
 if (tool === 'seo') {
   const title = get<HTMLInputElement>('seo-title');
+  const output = get<HTMLTextAreaElement>('seo-html');
+  const copyButton = get<HTMLButtonElement>('copy-button');
   const description = get<HTMLTextAreaElement>('seo-description');
   const url = get<HTMLInputElement>('seo-url');
   const canvas = document.createElement('canvas');
@@ -71,10 +73,13 @@ if (tool === 'seo') {
       : 'Length looks workable in this approximate desktop preview, not a ranking guarantee.');
     show('description-hint', !d ? 'Add a unique description of this page.'
       : 'Google has no fixed meta description character limit. It may generate a different snippet from the page text.');
-    get<HTMLTextAreaElement>('seo-html').value = metaTagMarkup(t, d);
+    const markup = metaTagMarkup(t, d);
+    if (output.value !== markup) show('copy-status', '');
+    output.value = markup;
+    copyButton.disabled = !markup;
   };
   [title, description, url].forEach((element) => element.addEventListener('input', update));
-  get<HTMLButtonElement>('copy-button').addEventListener('click', () => void copy(get<HTMLTextAreaElement>('seo-html').value));
+  copyButton.addEventListener('click', () => { if (output.value) void copy(output.value); });
   get<HTMLButtonElement>('sample-button').addEventListener('click', () => {
     title.value = 'Free Character Counter – Count Text Online';
     description.value = 'Count characters with and without spaces, words and sentences as you type. Free and private, with no account required.';

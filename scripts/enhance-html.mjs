@@ -1,3 +1,4 @@
+import { verifyCover } from './verify-share-png.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ensureStructuredData, enrichOrganizations, readMetaDescription } from './jsonld-coverage.mjs';
@@ -94,6 +95,5 @@ function ensureOgDescription(html) {
 }
 
 const image = await readFile(join(root, 'postchars-og.png'));
-if (image.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Missing valid PNG social cover');
-if (image.readUInt32BE(16) !== 1200 || image.readUInt32BE(20) !== 630) throw new Error('Unexpected social cover dimensions');
+verifyCover(image);
 console.log('Social previews verified: ' + urls.length + ' pages with 1200x630 PNG sharing asset; no operator advertising tags injected');

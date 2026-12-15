@@ -20,8 +20,10 @@
 <h1>Cross-Platform Post Checker for 12 Social and Messaging Fields</h1>
 <p class="lead">Write once, check multiple platform character limits. Each platform may count links, emoji and Unicode differently. Your text stays in this browser and is never sent to our server.</p>
 <div class="cross-workspace"><label for="tool-input">Your post draft</label><textarea id="tool-input" maxlength="20000" rows="7" spellcheck="true" placeholder="Write or paste a post to compare across platforms…"></textarea>
-<div class="cross-actions"><button type="button" id="copy-button">Copy draft</button><button type="button" id="sample-button">Try example</button><button type="button" id="clear-button">Clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+<div class="cross-actions"><button type="button" id="copy-button">Copy draft</button><button type="button" id="sample-button" aria-describedby="example-hint">Try example</button><button type="button" id="clear-button">Clear</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+<p id="example-hint" class="cross-example-hint">Try the example when the editor is empty. Copy your draft before clearing it.</p>
 <p id="summary" role="status" aria-live="polite">Start typing to see your platform checks.</p>
+<p>Over the standard X limit and want to keep the full draft? Use <strong>Copy draft</strong>, then open the <a href="/x-thread-splitter/" target="_blank" rel="noopener noreferrer">X Thread Splitter (opens in a new tab)</a> and paste. It makes numbered drafts, not published posts.</p>
 <div id="platform-grid" class="platform-grid" aria-label="Platform length comparisons"></div>
 </div>
 <h2>Plain-text platform excerpts</h2>
@@ -77,7 +79,11 @@
 <li>Where a platform is over its limit, edit the draft or create a platform-specific version in its dedicated counter.</li>
 <li>Copy the final text into each platform, which remains the final validator.</li></ol>
 <h2>Worked example</h2>
-<p>Take a 260-character announcement that includes one 60-character link and two emoji. On X, the link counts as 23 weighted characters and each emoji as 2, so the post measures about 225 and fits within 280. On Bluesky, the full link text and each emoji count as graphemes, so the same draft measures 260 graphemes, still under 300, but adding a 41st character beyond that would fail Bluesky before X. On Threads (500), LinkedIn (3,000) and Instagram (2,200) it fits comfortably, but the opening line is what each feed shows first. One draft, five different measurements, all correct for their platform.</p>
+<p>Paste the sample below into the checker. It has 260 graphemes, including one recognized 60-character URL and two emoji. X shows <strong>225 / 280</strong> weighted units; Bluesky shows <strong>260 / 300</strong> graphemes.</p>
+<details><summary>Show the sample draft to copy</summary>
+<p id="worked-example-draft">Drafting a launch post? Check the same message before sharing on multiple networks. This free browser tool compares character limits without uploading your draft. Save a copy for your next launch. https://example.com/guides/<wbr>cross-platform-publishing-checks/ 🙂🙂</p>
+</details>
+<p>Now append a space followed by <code>Share your favorite tip in the comments.</code> X still fits at <strong>266 / 280</strong>; Bluesky shows <strong>301 / 300</strong>, one grapheme over. The 307-byte draft is still below Bluesky’s separate 3,000-byte cap. Shorten the Bluesky version before posting.</p>
 <h2>Adapting one message for several networks</h2>
 <ul><li><strong>Keep the core sentence identical</strong> so the message is consistent.</li>
 <li><strong>Adjust the opening</strong> to each feed's preview: shorter for X and Bluesky, a stronger first line for LinkedIn and Instagram, where text is collapsed.</li>

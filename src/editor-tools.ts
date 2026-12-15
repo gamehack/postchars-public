@@ -6,12 +6,12 @@ function byId<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 function show(id: string, text: string) { byId<HTMLElement>(id).textContent = text; }
-async function copyText(text: string) {
+async function copyText(text: string, isCurrent = () => true) {
   try {
     await navigator.clipboard.writeText(text);
-    show('copy-status', 'Copied.');
+    if (isCurrent()) show('copy-status', 'Copied.');
   } catch {
-    show('copy-status', 'Clipboard unavailable. Select the output and copy manually.');
+    if (isCurrent()) show('copy-status', 'Clipboard unavailable. Select the output and copy manually.');
   }
 }
 const activeTool = document.body.dataset.editorTool;
@@ -24,7 +24,15 @@ if (activeTool === 'diff') {
   const ignoreCase = byId<HTMLInputElement>('diff-ignore-case');
   const ignoreWhitespace = byId<HTMLInputElement>('diff-ignore-whitespace');
   const output = byId<HTMLElement>('diff-output');
+  const copyButton = byId<HTMLButtonElement>('copy-button');
   let annotated = '';
+  let copyVersion = 0;
+  const invalidateCopy = () => {
+    copyVersion++;
+    annotated = '';
+    copyButton.disabled = true;
+    show('copy-status', '');
+  };
   let changedNodes: HTMLElement[] = [];
   let currentChange = -1;
   const navigate = (direction:number) => {
@@ -36,6 +44,7 @@ if (activeTool === 'diff') {
     show('diff-location','Change '+(currentChange+1)+' of '+changedNodes.length);
   };
   const compare = () => {
+    invalidateCopy();
     changedNodes=[];currentChange=-1;show('diff-location','No change selected');
     output.replaceChildren();
     if (mode.value !== 'lines' && view.value === 'side-by-side') view.value = 'unified';
@@ -98,6 +107,7 @@ if (activeTool === 'diff') {
         }
         output.appendChild(fragment);
       }
+      copyButton.disabled = !annotated;
     } catch (error) {
       annotated = '';
       show('diff-status', error instanceof Error ? error.message : 'Unable to compare these inputs.');
@@ -112,7 +122,16 @@ if (activeTool === 'diff') {
     revised.value = 'Project update\nRelease date: Tuesday\nBudget: $50\nReview complete';
     compare();
   });
-  byId<HTMLButtonElement>('copy-button').addEventListener('click', () => void copyText(annotated));
+  copyButton.addEventListener('click', () => {
+    if (copyButton.disabled || !annotated) return;
+    const version = copyVersion;
+    void copyText(annotated, () => version === copyVersion);
+  });
+  [original, revised].forEach(input => input.addEventListener('input', () => {
+    if (copyButton.disabled) return;
+    invalidateCopy();
+    show('diff-status', 'Text changed. Select Compare text again before copying.');
+  }));
   [mode, view, ignoreCase, ignoreWhitespace].forEach((control) => control.addEventListener('change', compare));
   const importLocal = (id: string, destination: HTMLTextAreaElement) => {
     byId<HTMLInputElement>(id).addEventListener('change', async (event) => {

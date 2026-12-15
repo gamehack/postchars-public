@@ -5,7 +5,7 @@ import {
   FileText, Hash, LockKeyhole, ShieldCheck, Sparkles, Trash2, Type,
   WandSparkles, Zap
 } from 'lucide-react';
-import { getTextStats, transformText } from './text-utils';
+import { getTextStats, joinWrappedLines, transformText } from './text-utils';
 import { checkPostText } from './cross-platform-rules';
 import { updateAnalyticsConsent, trackEvent } from './analytics';
 import { readConsent, saveConsent, type ConsentSettings } from './consent';
@@ -16,6 +16,26 @@ import XDetails from './XDetails';
 import GoogleAdsComposer from './GoogleAdsComposer';
 import { pageArticles } from './page-articles';
 import './styles.css';
+
+const DRAFT_PERMISSION = 'postchars-draft-enabled-v1';
+const DRAFT_GENERATION = 'postchars-local-draft-generation-v2';
+type DraftPermission = { grant: string; generation: string };
+
+function freshDraftId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
+}
+function readDraftPermission(): DraftPermission | null {
+  const grant = localStorage.getItem(DRAFT_PERMISSION);
+  if (!grant || (grant !== 'true' && !/^v2-[0-9a-f]{32}$/.test(grant))) return null;
+  return { grant, generation: localStorage.getItem(DRAFT_GENERATION) || '' };
+}
+function isCurrentDraftPermission(permission: DraftPermission) {
+  const active = readDraftPermission();
+  return active?.grant === permission.grant && active.generation === permission.generation;
+}
+function draftStorageKey(prefix: string, page: string, permission: DraftPermission) {
+  return prefix + (permission.generation ? permission.generation + ':' : '') + page;
+}
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat('en-US').format(value);
@@ -114,7 +134,10 @@ export function App({ page }: { page: string }) {
   const editorialFirst = pageKey !== 'home';
   const [text, setText] = useState('');
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | ''>(config.defaultPlatform ?? '');
-  const [copied, setCopied] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ draft: string; kind: 'copied' | 'unavailable' } | null>(null);
+  const copyAttempt = useRef(0);
+  const currentCopyFeedback = copyFeedback?.draft === text ? copyFeedback.kind : null;
+  const copied = currentCopyFeedback === 'copied';
   const [toolSearch, setToolSearch] = useState('');
   const [toolCategory, setToolCategory] = useState('All');
   const [wordGoal, setWordGoal] = useState(0);
@@ -125,11 +148,14 @@ export function App({ page }: { page: string }) {
   const lastEditAt = useRef(0);
   const [, setHistoryChange] = useState(0);
   const [draftEnabled, setDraftEnabled] = useState(false);
+  const draftPermission = useRef<DraftPermission | null>(null);
   const [draftReady, setDraftReady] = useState(false);
   const [consent, setConsent] = useState<ConsentSettings | null>(null);
   const [consentLoaded, setConsentLoaded] = useState(false);
   const [consentVisible, setConsentVisible] = useState(false);
   const hasTrackedEngagement = useRef(false);
+
+  useEffect(() => setCopyFeedback(null), [text]);
 
   useEffect(() => {
     const savedConsent = readConsent();
@@ -143,14 +169,17 @@ export function App({ page }: { page: string }) {
   // Draft persistence is opt-in and strictly local; text never enters analytics.
   useEffect(() => {
     try {
-      if (localStorage.getItem('postchars-draft-enabled-v1') === 'true') {
-        setText(localStorage.getItem('postchars-draft-' + pageKey) || '');
-        const savedGoal = Number(localStorage.getItem('postchars-word-goal-' + pageKey) || 0);
+      const permission = readDraftPermission();
+      if (permission) {
+        const key = (prefix: string) => draftStorageKey(prefix, pageKey, permission);
+        draftPermission.current = permission;
+        setText(localStorage.getItem(key('postchars-draft-')) || '');
+        const savedGoal = Number(localStorage.getItem(key('postchars-word-goal-')) || 0);
         setWordGoal(Number.isFinite(savedGoal) ? Math.max(0, Math.min(100000, savedGoal)) : 0);
-        const speed=Number(localStorage.getItem('postchars-reading-speed-'+pageKey)||225);
+        const speed=Number(localStorage.getItem(key('postchars-reading-speed-'))||225);
         if(Number.isFinite(speed))setReadingWpm(Math.max(100,Math.min(500,speed)));
         try{
-          const versions=JSON.parse(localStorage.getItem('postchars-versions-'+pageKey)||'[]');
+          const versions=JSON.parse(localStorage.getItem(key('postchars-versions-'))||'[]');
           if(Array.isArray(versions))setSavedVersions(versions.filter(v=>v&&typeof v.at==='number'&&typeof v.text==='string').slice(0,10));
         }catch{ /* Malformed local history is ignored. */ }
         setDraftEnabled(true);
@@ -160,12 +189,28 @@ export function App({ page }: { page: string }) {
   }, [pageKey]);
 
   useEffect(() => {
-    if (!draftReady || !draftEnabled) return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== DRAFT_PERMISSION && event.key !== DRAFT_GENERATION) return;
+      const permission = draftPermission.current;
+      if (!permission) return;
+      try { if (isCurrentDraftPermission(permission)) return; } catch { /* Treat denied storage as revoked. */ }
+      draftPermission.current = null;
+      setDraftEnabled(false);
+      setSavedVersions([]);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  useEffect(() => {
+    const permission = draftPermission.current;
+    if (!draftReady || !draftEnabled || !permission) return;
     const persist = () => {
       try {
-        localStorage.setItem('postchars-draft-' + pageKey, text);
-        localStorage.setItem('postchars-word-goal-' + pageKey, String(wordGoal));
-        localStorage.setItem('postchars-reading-speed-' + pageKey, String(readingWpm));
+        if (draftPermission.current !== permission || !isCurrentDraftPermission(permission)) return;
+        localStorage.setItem(draftStorageKey('postchars-draft-', pageKey, permission), text);
+        localStorage.setItem(draftStorageKey('postchars-word-goal-', pageKey, permission), String(wordGoal));
+        localStorage.setItem(draftStorageKey('postchars-reading-speed-', pageKey, permission), String(readingWpm));
       } catch { /* Editing remains available when storage is denied or full. */ }
     };
     const timer = window.setTimeout(persist, DRAFT_SAVE_DELAY_MS);
@@ -177,22 +222,32 @@ export function App({ page }: { page: string }) {
   }, [text, wordGoal, readingWpm, pageKey, draftReady, draftEnabled]);
 
   function toggleLocalDraft(checked: boolean) {
-    setDraftEnabled(checked);
+    if (!checked) {
+      const previous = draftPermission.current;
+      draftPermission.current = null;
+      setDraftEnabled(false);
+      setSavedVersions([]);
+      try {
+        localStorage.removeItem(DRAFT_PERMISSION);
+        if (previous) for (const prefix of ['postchars-draft-', 'postchars-word-goal-', 'postchars-reading-speed-', 'postchars-versions-']) {
+          localStorage.removeItem(draftStorageKey(prefix, pageKey, previous));
+        }
+      } catch { /* Local storage is optional. */ }
+      return;
+    }
     try {
-      if (checked) {
-        localStorage.setItem('postchars-draft-enabled-v1', 'true');
-        localStorage.setItem('postchars-draft-' + pageKey, text);
-        localStorage.setItem('postchars-word-goal-' + pageKey, String(wordGoal));
-        localStorage.setItem('postchars-reading-speed-' + pageKey, String(readingWpm));
-      } else {
-        localStorage.removeItem('postchars-draft-enabled-v1');
-        localStorage.removeItem('postchars-draft-' + pageKey);
-        localStorage.removeItem('postchars-word-goal-' + pageKey);
-        localStorage.removeItem('postchars-reading-speed-' + pageKey);
-        localStorage.removeItem('postchars-versions-' + pageKey);
-        setSavedVersions([]);
+      let permission = readDraftPermission();
+      if (!permission) {
+        permission = { grant: 'v2-' + freshDraftId(), generation: localStorage.getItem(DRAFT_GENERATION) || '' };
+        localStorage.setItem(DRAFT_PERMISSION, permission.grant);
       }
-    } catch { /* Local storage is optional, never a requirement. */ }
+      if (!isCurrentDraftPermission(permission)) return;
+      draftPermission.current = permission;
+      setDraftEnabled(true);
+      localStorage.setItem(draftStorageKey('postchars-draft-', pageKey, permission), text);
+      localStorage.setItem(draftStorageKey('postchars-word-goal-', pageKey, permission), String(wordGoal));
+      localStorage.setItem(draftStorageKey('postchars-reading-speed-', pageKey, permission), String(readingWpm));
+    } catch { /* Editing remains available when storage is denied or full. */ }
   }
 
   useEffect(() => {
@@ -207,14 +262,19 @@ export function App({ page }: { page: string }) {
 
   function deleteSavedDrafts() {
     if (!window.confirm('Delete all PostChars drafts and writing goals saved in this browser? Current unsaved text will remain open.')) return;
+    draftPermission.current = null;
+    setDraftEnabled(false);
     try {
+      localStorage.removeItem(DRAFT_PERMISSION);
+      // Do not reopen the storage namespace of earlier tabs after an explicit deletion.
+      const generation = freshDraftId();
       const names = Object.keys(localStorage);
       for (const name of names) {
         if (name.startsWith('postchars-draft-') || name.startsWith('postchars-word-goal-') ||
             name.startsWith('postchars-versions-') || name.startsWith('postchars-reading-speed-')) localStorage.removeItem(name);
       }
+      localStorage.setItem(DRAFT_GENERATION, generation);
     } catch { /* Browser storage is optional. */ }
-    setDraftEnabled(false);
     setWordGoal(0);
     setSavedVersions([]);
   }
@@ -240,10 +300,14 @@ export function App({ page }: { page: string }) {
     lastEditAt.current=0;setText(next);setHistoryChange(v=>v+1);
   }
   function saveLocalVersion() {
-    if(!draftEnabled||!text||text.length>60000)return;
+    const permission = draftPermission.current;
+    if(!draftEnabled||!permission||!text||text.length>60000)return;
     const next=[{at:Date.now(),text},...savedVersions].slice(0,10);
-    try{localStorage.setItem('postchars-versions-'+pageKey,JSON.stringify(next));setSavedVersions(next);}
-    catch{window.alert('Browser storage is full or unavailable.');}
+    try {
+      if (!isCurrentDraftPermission(permission)) return;
+      localStorage.setItem(draftStorageKey('postchars-versions-', pageKey, permission), JSON.stringify(next));
+      setSavedVersions(next);
+    } catch {window.alert('Browser storage is full or unavailable.');}
   }
   function handleTextChange(value: string) {
     applyText(value);
@@ -276,16 +340,32 @@ export function App({ page }: { page: string }) {
 
   async function copyText() {
     if (!text) return;
+    const field = document.querySelector<HTMLTextAreaElement>('.text-editor');
+    if (!field) return;
+    const originalEditorValue = field.value;
+    const attempt = ++copyAttempt.current;
+    const isCurrent = () => attempt === copyAttempt.current && field.isConnected && field.value === originalEditorValue;
+    setCopyFeedback(null);
+    let didCopy = false;
     try {
       await navigator.clipboard.writeText(text);
+      didCopy = true;
     } catch {
-      const field = document.querySelector<HTMLTextAreaElement>('.text-editor');
-      field?.select();
-      document.execCommand('copy');
+      if (!isCurrent()) return;
+      try {
+        field.focus();
+        field.select();
+        didCopy = document.execCommand('copy') === true;
+      } catch {
+        // Keep the draft selected for the reader to copy manually.
+      }
     }
+    if (!isCurrent()) return;
+    const feedback = { draft: text, kind: didCopy ? 'copied' as const : 'unavailable' as const };
+    setCopyFeedback(feedback);
+    if (!didCopy) return;
     trackEvent('text_copy', { page_type: pageKey, text_length: text.length });
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    window.setTimeout(() => setCopyFeedback(current => current === feedback ? null : current), 1600);
   }
 
   async function importTextFile(event: ChangeEvent<HTMLInputElement>) {
@@ -396,7 +476,9 @@ export function App({ page }: { page: string }) {
               if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='y'){event.preventDefault();redoText();}
             }} placeholder="Start typing or paste your text here…" spellCheck="true" />
             <div className="editor-bottom">
-              <span>{text ? 'Live count is on' : 'Your text is processed locally — nothing is uploaded.'}</span>
+              <span>{text ? 'Live count is on' : 'Your text is processed locally — nothing is uploaded.'}{' '}
+                <span id="editor-copy-feedback" role="status">{currentCopyFeedback === 'unavailable' ? 'Could not copy automatically. Select the text and copy it manually.' : ''}</span>
+              </span>
               <div className="editor-buttons">
                 <button className="secondary-button" type="button" onClick={copyText} disabled={!text}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied' : 'Copy text'}</button>
                 <label className="secondary-button completion-import"><FileText size={15} /> Import text <input type="file" accept=".txt,.md,.csv,.json,.log,text/plain" onChange={importTextFile} aria-label="Import a local plain text file" /></label>
@@ -454,6 +536,11 @@ export function App({ page }: { page: string }) {
               </div>
               <div className="action-grid">
                 {textActions.map((item) => <button className="action-button" key={item.action} type="button" onClick={() => { applyText(transformText(text,item.action),true); trackEvent('text_transform', { page_type: pageKey, action: item.action }); }} disabled={!text}>{item.label}<ArrowRight size={14} /></button>)}
+                {pageKey === 'removeLineBreaks' && (
+                  <button className="action-button" type="button" onClick={() => applyText(joinWrappedLines(text), true)} disabled={!text}>
+                    Join wrapped lines (keep paragraphs)<ArrowRight size={14} />
+                  </button>
+                )}
               </div>
             </div>
           </div>
