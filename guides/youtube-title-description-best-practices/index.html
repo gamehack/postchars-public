@@ -24,7 +24,7 @@
 <table><thead><tr><th scope="col">Field</th><th scope="col">Limit</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><td>Title</td><td>100 characters</td><td>Cannot contain <code>&lt;</code> or <code>&gt;</code></td></tr>
 <tr><td>Description</td><td>5,000</td><td>The YouTube Data API states 5,000 <em>bytes</em>; cannot contain <code>&lt;</code> or <code>&gt;</code></td></tr>
-<tr><td>Tags</td><td>500 characters in total</td><td>Commas between tags count; a tag with a space counts as if wrapped in quotation marks</td></tr>
+<tr><td>Video tags (Data API)</td><td>500 characters total before filtering</td><td>Add one for each gap between tags and two for each tag that contains spaces</td></tr>
 <tr><td>Hashtags</td><td>More than 60 and YouTube ignores all of them</td><td>Up to three may be shown near the title</td></tr>
 </tbody></table>
 <p>The title, description and tag rules come from the <a href="https://developers.google.com/youtube/v3/docs/videos" target="_blank" rel="noopener noreferrer">YouTube Data API reference for videos</a>; the hashtag rules come from <a href="https://support.google.com/youtube/answer/6390658" target="_blank" rel="noopener noreferrer">YouTube Help on hashtags</a>. The byte wording matters if you upload through the API or a third-party tool: in UTF-8, plain English letters use one byte each, accented letters typically two, and Chinese, Japanese or Korean characters three, so a non-Latin description can reach a 5,000-byte limit well before 5,000 visible characters. YouTube Studio’s own counter is the final authority for text entered there.</p>
@@ -66,7 +66,8 @@
 
 <h2>Hashtags and tags</h2>
 <p>Hashtags in a title or description become links to a results page for that hashtag. YouTube may show up to three of the hashtags from your description near the title. YouTube’s policy says not to over-tag: if a video has more than 60 hashtags, all of them are ignored, and adding unrelated or misleading hashtags can lead to removal. Hashtags cannot contain spaces.</p>
-<p>Tags, entered in a separate field, are limited to 500 characters in total, counting commas. <a href="https://support.google.com/youtube/answer/146402" target="_blank" rel="noopener noreferrer">YouTube Help on tags</a> says the title, thumbnail and description matter more, and that tags play a minimal role in discovery except when your topic is commonly misspelled. Spend your effort on the title and description first.</p>
+<p>Video tags go in a separate field, not in your description or its hashtags. For a scheduler or API upload, the <a href="https://developers.google.com/youtube/data/reference/rest/v3/videos" target="_blank" rel="noopener noreferrer">video resource reference</a> counts the text of all tags, one character between tags, and two extra for each tag containing spaces. Do not add literal quotation marks to the tag values. Five different 99-character tags containing spaces start at 495 characters, but count as 509 before filtering.</p>
+<p>Trim and deduplicate the list before you send it. YouTube can silently drop duplicates, tags longer than 100 characters, and single-character ASCII or Latin-1 tags after it checks the total. A title or description counter does not run this check. <a href="https://support.google.com/youtube/answer/146402" target="_blank" rel="noopener noreferrer">YouTube Help</a> recommends focusing on the title, thumbnail, and description first; tags are mainly useful for common misspellings.</p>
 
 <h2>Common mistakes</h2>
 <ul>

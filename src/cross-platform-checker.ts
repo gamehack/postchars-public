@@ -14,6 +14,23 @@ export function checksForDraft(text:string):Check[]{
   advisory:r.rule.confidence!=='official',utf8Bytes:r.utf8Bytes,maxUtf8Bytes:r.rule.maxUtf8Bytes
  }));
 }
+const counterPaths:Partial<Record<CrossPlatformId,string>>={
+ x:'/twitter-character-counter/', instagram:'/instagram-caption-counter/',
+ linkedin:'/linkedin-character-counter/', threads:'/threads-character-counter/',
+ youtube:'/youtube-title-counter/', tiktok:'/tiktok-caption-counter/',
+ bluesky:'/bluesky-character-counter/', reddit:'/reddit-title-character-counter/',
+ discord:'/discord-message-counter/', telegram:'/telegram-bot-message-counter/',
+ pinterest:'/pinterest-description-counter/'
+};
+function excessDetail(item:Check){
+ const count=Math.max(0,-(item.remaining??0));
+ if(item.maxUtf8Bytes===undefined)return 'Over limit by '+count;
+ const bytes=Math.max(0,(item.utf8Bytes??0)-item.maxUtf8Bytes);
+ const parts=[];
+ if(count)parts.push(count+(count===1?' visible character':' visible characters'));
+ if(bytes)parts.push(bytes+' UTF-8 bytes');
+ return 'Over limit by '+parts.join(' and ');
+}
 function hasDraft(text:string){return /[^\s\p{Cf}]/u.test(text);}
 function previewSnippet(text:string){
  if(text.length<=240)return text;
@@ -48,7 +65,15 @@ function mount(){
   if(bytes){bytes.className='reference';card.append(bytes);}
   const note=document.createElement('p');card.append(note);
   if(item.source){const a=document.createElement('a');a.href=item.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Rule source';card.append(a);}
-  return {card,value,info,bar,bytes,note};
+  let counter:HTMLAnchorElement|null=null;
+  const path=counterPaths[item.id];
+  if(path){
+   counter=document.createElement('a');counter.className='open-counter';counter.hidden=true;
+   counter.href=path;counter.target='_blank';counter.rel='noopener noreferrer';
+   counter.textContent='Open '+item.label+' counter (opens in a new tab)';
+   card.append(counter);
+  }
+  return {card,value,info,bar,bytes,note,counter};
  }
  // Platform metadata and ordering are fixed for this mount. Keep the
  // existing nodes and only change result fields when the draft changes.
@@ -69,11 +94,12 @@ function mount(){
    writeText(nodes.value,item.count.toLocaleString()+' / '+(item.limit?.toLocaleString()??'Unspecified'));
    const infoClass=item.limit===null?'reference':item.exceeded?'over':'within';
    if(nodes.info.className!==infoClass)nodes.info.className=infoClass;
-   writeText(nodes.info,item.limit===null?'No verified universal limit':item.exceeded?'Over limit by '+Math.abs(item.remaining??0):'Remaining: '+(item.remaining??'N/A'));
+   writeText(nodes.info,item.limit===null?'No verified universal limit':item.exceeded?excessDetail(item):'Remaining: '+(item.remaining??'N/A'));
    const used=Math.min(item.count,item.limit??1);
    if(nodes.bar.value!==used)nodes.bar.value=used;
    if(nodes.bytes && item.maxUtf8Bytes!==undefined)writeText(nodes.bytes,'UTF-8: '+item.utf8Bytes?.toLocaleString('en-US')+' / '+item.maxUtf8Bytes.toLocaleString('en-US')+' bytes');
    writeText(nodes.note,item.note);
+   if(nodes.counter)nodes.counter.hidden=!item.exceeded;
   }
   const exceeded=checks.filter(c=>c.exceeded).length;
   if(jumpRegion)jumpRegion.hidden=exceeded===0;

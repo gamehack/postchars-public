@@ -16,3 +16,6 @@
 
 #over-limit-jump{min-height:44px;padding:.5rem .8rem;font:inherit;cursor:pointer}
 #over-limit-jump:focus-visible,.platform-card h3[tabindex="-1"]:focus-visible{outline:3px solid #4278dc;outline-offset:2px}
+
+.open-counter:not([hidden]){display:flex;align-items:center;width:fit-content;max-width:100%;min-width:44px;min-height:44px;padding:.35rem .6rem;margin-top:.5rem}
+.open-counter:focus-visible{outline:3px solid #4278dc;outline-offset:2px}
