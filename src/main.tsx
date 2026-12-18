@@ -446,7 +446,7 @@ export function App({ page }: { page: string }) {
             <h1>{config.heading}</h1>
             <p className="hero-intro">{config.intro}</p>
             {pageKey === 'home' && <>
-              <a className="hero-feature-link" href="/cross-platform-post-checker/" onClick={() => trackEvent('hero_cross_platform_click')}>Check one draft across 12 platforms <ArrowRight size={15} /></a>
+              <a className="hero-feature-link" href="/cross-platform-post-checker/" onClick={() => trackEvent('hero_cross_platform_click')}>Check 12 publishing fields <ArrowRight size={15} /></a>
               <nav className="hero-shortcuts" aria-label="Popular purpose-built text tools">
                 <a href="/twitter-character-counter/" onClick={() => trackEvent('hero_x_counter_click')}>X/Twitter Counter</a>
                 <a href="/google-ads-character-counter/" onClick={() => trackEvent('hero_google_ads_click')}>Google Ads Counter</a>
@@ -630,7 +630,7 @@ export function App({ page }: { page: string }) {
             <h2>Know the limit before you post.</h2>
             <p><a href="/guides/linkedin-post-character-limit/">LinkedIn: 3,000-character post limit</a> · <a href="/guides/instagram-caption-character-limit/">Instagram: 2,200-character caption reference</a></p>
             <p><a href="/guides/twitter-urls-emoji-counting/">X: URL and emoji weighting explained</a> · <a href="/guides/google-ads-character-limits/">Google Ads: headline and description limits</a></p>
-            <p><a href="/guides/social-media-character-limits/">Social media character limits: 12 platforms compared</a> · <a href="/cross-platform-post-checker/">Check one draft on 12 platforms</a></p>
+            <p><a href="/guides/social-media-character-limits/">Social media character limits: 12 platforms compared</a> · <a href="/cross-platform-post-checker/">Check one draft across 12 fields</a></p>
             <div className="section-kicker">WRITING GUIDES</div>
             <h2>Write it well, not just short enough.</h2>
             <p><a href="/guides/linkedin-hook-see-more/">LinkedIn: writing a hook before “see more”</a> · <a href="/guides/how-to-write-an-x-thread/">X: how to structure a thread</a></p>
@@ -725,22 +725,7 @@ export function App({ page }: { page: string }) {
       <footer className="footer">
         {pageKey === 'home' && (
           <aside className="ph-launch-embed" aria-label="PostChars Product Hunt launch">
-            <a
-              href="https://www.producthunt.com/posts/postchars?utm_source=postchars&utm_medium=site_footer&utm_campaign=launch"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit the PostChars launch on Product Hunt"
-            >
-              <img
-                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1299363&theme=light"
-                width="250"
-                height="54"
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                alt="PostChars on Product Hunt"
-              />
-            </a>
-            <p>PostChars is on Product Hunt. Explore the launch and tell us what to improve.</p>
+            <p>PostChars is on Product Hunt. <a href="https://www.producthunt.com/products/postchars" target="_blank" rel="noopener noreferrer">See PostChars on Product Hunt (opens in a new tab)</a>.</p>
           </aside>
         )}
         <a className="brand footer-brand" href="/"><span className="brand-mark"><Hash size={17} strokeWidth={2.8} /></span><span className="brand-name">postchars<span>.</span></span></a>

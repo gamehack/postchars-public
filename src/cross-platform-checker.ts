@@ -28,7 +28,7 @@ function excessDetail(item:Check){
  const bytes=Math.max(0,(item.utf8Bytes??0)-item.maxUtf8Bytes);
  const parts=[];
  if(count)parts.push(count+(count===1?' visible character':' visible characters'));
- if(bytes)parts.push(bytes+' UTF-8 bytes');
+ if(bytes)parts.push(bytes+(bytes===1?' UTF-8 byte':' UTF-8 bytes'));
  return 'Over limit by '+parts.join(' and ');
 }
 function hasDraft(text:string){return /[^\s\p{Cf}]/u.test(text);}
@@ -95,8 +95,16 @@ function mount(){
    const infoClass=item.limit===null?'reference':item.exceeded?'over':'within';
    if(nodes.info.className!==infoClass)nodes.info.className=infoClass;
    writeText(nodes.info,item.limit===null?'No verified universal limit':item.exceeded?excessDetail(item):'Remaining: '+(item.remaining??'N/A'));
-   const used=Math.min(item.count,item.limit??1);
+   const charLimit=item.limit??1;
+   const charRatio=item.count/charLimit;
+   const byteRatio=item.maxUtf8Bytes===undefined?0:(item.utf8Bytes??0)/item.maxUtf8Bytes;
+   const used=Math.min(charLimit,Math.max(item.count,byteRatio*charLimit));
    if(nodes.bar.value!==used)nodes.bar.value=used;
+   if(item.maxUtf8Bytes!==undefined){
+    const basis=byteRatio>charRatio?'closest to the UTF-8 byte limit':charRatio>byteRatio?'closest to the grapheme limit':'equal share of both limits';
+    const label=item.label+' usage: '+basis;
+    if(nodes.bar.getAttribute('aria-label')!==label)nodes.bar.setAttribute('aria-label',label);
+   }
    if(nodes.bytes && item.maxUtf8Bytes!==undefined)writeText(nodes.bytes,'UTF-8: '+item.utf8Bytes?.toLocaleString('en-US')+' / '+item.maxUtf8Bytes.toLocaleString('en-US')+' bytes');
    writeText(nodes.note,item.note);
    if(nodes.counter)nodes.counter.hidden=!item.exceeded;

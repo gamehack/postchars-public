@@ -83,6 +83,7 @@ describe('editorial-first tool pages', () => {
     const grid = toolGridMarkup(html);
     expect(grid.match(/<h3\b/gi)).toHaveLength(35);
     expect(grid).not.toContain('tool-card-title');
-    expect(html).toContain('producthunt.com/posts/postchars');
+    expect(html).toContain('producthunt.com/products/postchars');
+    expect(html).not.toContain('api.producthunt.com/widgets/embed-image');
   });
 });

@@ -101,9 +101,10 @@ export default function GoogleAdsComposer() {
             ))}
           </section>
           <div className="rsa-buttons">
-            <button type="button" className="rsa-copy" onClick={copyAssets} disabled={!filledHeadlines && !filledDescriptions}>{copied ? 'Copied assets' : 'Copy all assets'}</button>
+            <button type="button" className="rsa-copy" aria-describedby="rsa-copy-hint" onClick={copyAssets} disabled={!filledHeadlines && !filledDescriptions}>{copied ? 'Copied assets' : 'Copy all assets'}</button>
             <button type="button" className="rsa-reset" onClick={() => { setHeadlines([...initialHeadlines]); setDescriptions([...initialDescriptions]); setPaths(['', '']); }}>Clear fields</button>
           </div>
+          <p id="rsa-copy-hint" className="rsa-notice">Copied assets are plain text and are renumbered after empty fields are omitted. The numbers are list order, not pinned positions or original field numbers.</p>
         </div>
         <aside className="rsa-preview">
           <span className="section-kicker">LIVE REFERENCE PREVIEW</span>

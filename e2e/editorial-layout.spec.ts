@@ -70,5 +70,5 @@ test('homepage keeps the tool directory ahead of its article', async ({ page }) 
   expect(articleBox!.y).toBeLessThan(faqBox!.y);
   await expect(page.locator('#all-tools h3')).toHaveCount(35);
   await expect(page.locator('#all-tools .tool-card-title')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Visit the PostChars launch on Product Hunt' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See PostChars on Product Hunt (opens in a new tab)' })).toBeVisible();
 });

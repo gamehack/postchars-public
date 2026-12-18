@@ -76,6 +76,8 @@
 <li>Confirm segment counts and pricing with your provider. Some providers offer automatic “smart encoding” that replaces common Unicode punctuation with GSM-7 equivalents; know whether yours does.</li>
 </ol>
 
+<h2>When smart encoding changes the segment count</h2>
+<p>Try this 140-character sample in the <a href="/sms-character-counter/">SMS segment counter</a>: <code>Pickup update: Your order is ready at the Main Street counter. Please bring your order number and reply “YES” if you will arrive before six.</code> The curly quotes make it an estimated three segments on standard Unicode routes. Replacing just the two quotes with straight double quotes makes it one standard GSM-7 segment. This can happen with a provider’s <a href="https://www.twilio.com/docs/messaging/services/smart-encoding-char-list">smart-encoding replacements</a> when enabled. An emoji would still keep the message in Unicode. Check your provider settings and send logs for actual billing.</p>
 <h2>Frequently asked questions</h2>
 <h3>Why is my 120-character message being sent as two SMS?</h3>
 <p>It almost certainly contains a character outside GSM-7, which switches the message to Unicode with a 70-unit single-segment limit. Curly apostrophes and emoji are the most common causes.</p>

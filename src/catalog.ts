@@ -17,7 +17,7 @@ export const pageData: Record<string, PageConfig> = {
   home: {
     eyebrow: 'FREE ONLINE TEXT TOOLS',
     heading: 'Free Character Counter & Text Tools',
-    intro: '35 free text tools for counting, editing and publishing. Check one draft against 12 social and messaging platforms, or count and format text privately in your browser.',
+    intro: '35 free browser-based tools for counting, editing and publishing. Compare post text, captions and video titles across 12 publishing fields. Limits depend on the field; Facebook is count-only.',
     sectionTitle: 'A smarter way to work with text',
     sectionBody: 'PostChars brings the everyday text tools creators need into one clean workspace. Count characters and words, check post lengths, and format text in seconds — without creating an account.',
     faqs: [

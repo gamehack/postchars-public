@@ -30,3 +30,31 @@ test('Bluesky Unicode byte cap, unverified Facebook limit, previews', async ({pa
  await expect(facebook).toContainText('No verified universal limit');
  await expect(page.locator('#preview-x')).toContainText('👩‍💻');
 });
+
+test('byte-only overflow fills the Bluesky meter and returning to the draft preserves it', async ({page})=>{
+ await page.goto('/cross-platform-post-checker/');
+ await page.getByRole('button',{name:'Reject optional'}).click();
+ const input=page.locator('#tool-input');
+ const prefix='👨‍👩‍👧‍👦'.repeat(119)+'a'.repeat(23);
+ const bluesky=page.locator('[data-check-id="bluesky"]');
+ const meter=bluesky.locator('progress');
+ await input.fill(prefix+'é');
+ await expect(bluesky).toHaveAttribute('data-status','within');
+ await expect(bluesky).toContainText('3,000 / 3,000 bytes');
+ await expect(meter).toHaveJSProperty('value',300);
+ const draft=prefix+'e\u0301';
+ await input.fill(draft);
+ await expect(bluesky).toHaveAttribute('data-status','over');
+ await expect(bluesky.locator('.over')).toHaveText('Over limit by 1 UTF-8 byte');
+ await expect(meter).toHaveAttribute('aria-label','Bluesky usage: closest to the UTF-8 byte limit');
+ await expect(meter).toHaveJSProperty('value',300);
+ await page.getByRole('link',{name:'Back to your draft'}).click();
+ await expect(input).toBeFocused();
+ await expect(input).toHaveValue(draft);
+ await page.getByRole('link',{name:'Read a worked example without changing your draft'}).click();
+ await expect(page).toHaveURL(/#worked-example$/);
+ await page.locator('summary').filter({hasText:'Show the sample draft to copy'}).click();
+ await expect(page.locator('#worked-example-draft')).toBeVisible();
+ await expect(input).toHaveValue(draft);
+ await expect(page.locator('a[href^="/guides/social-media-character-limits/"][target="_blank"]')).toHaveCount(4);
+});

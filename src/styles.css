@@ -367,11 +367,6 @@ button:disabled { opacity: .42; cursor: not-allowed; }
   outline: 3px solid #8277f3;
   outline-offset: 3px;
 }
-.ph-launch-embed img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
 .ph-launch-embed p {
   margin: 0;
   color: #69758d;
